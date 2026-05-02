@@ -1,6 +1,6 @@
 // Include any necessary headers
 #include <stdio.h>
-#include "tes.h"
+#include "../header/tes.h"
 
 int main() {
     // Your code goes here
