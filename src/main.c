@@ -5,10 +5,12 @@ int main() {
     int value; 
     WebDatabase DB;
     LCG generator;
+    CacheMap C;
 
     setupDummyWebsites(&DB);
     initLCG(&generator, (int)(long)&value); 
-    startMenu(&DB, &generator);
+    CreateCache(&C);
+    startMenu(&DB, &generator, &C);
 
     return 0;
 }

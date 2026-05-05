@@ -1,11 +1,11 @@
 #ifndef OPENPAGE_H
 #define OPENPAGE_H
 
-#include <stdio.h>
 #include "database.h"
-
-void openPage(WebDatabase W,  char *url);
+#include "cache.h"
 
 int searchDatabase(WebDatabase W, char *url);
+
+void openPage(WebDatabase W, CacheMap *C, char *url);
 
 #endif

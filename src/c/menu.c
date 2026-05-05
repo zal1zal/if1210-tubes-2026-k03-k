@@ -1,17 +1,14 @@
 #include <stdio.h>
 #include <string.h>
 #include "../header/menu.h"
-#include "../header/discovery.h"
-#include "../header/search.h"
-#include "../header/open-page.h"
 
 
-void startMenu(WebDatabase *DB, LCG *generator) {
+void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C) {
     char command[150];
 
     printf("Selamat datang Gnome!\n");
 
-    while (1) {
+    while (true) {
         printf(">>> ");
         if (fgets(command, sizeof(command), stdin) == NULL) break;
         command[strcspn(command, "\n")] = 0;
@@ -25,7 +22,7 @@ void startMenu(WebDatabase *DB, LCG *generator) {
         }
         else if (strncmp(command, "open ", 5) == 0) {
             char *url = command + 5;
-            openPage(*DB, url);
+            openPage(*DB, C, url);
         }
         else if (strcmp(command, "exit") == 0) {
             break;
