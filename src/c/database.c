@@ -5,7 +5,7 @@
 void setupDummyWebsites(WebDatabase *W) {
     W->nEff = 0; 
     WebPage web[] = {
-        {1, "mysteryshack.com", "Tempat paling ajaib di Nangor Falls (dan satu-satunya yang punya diskon 0%!).  \n=Lihatlah Jackalope asli! Lihatlah batu yang menyerupai wajah Stun! \nPeringatan: Barang yang sudah dibeli tidak dapat dikembalikan, apalagi kalau Anda baru sadar itu cuma barang rongsokan yang ditempel lem."},
+        {1, "mysteryshack.com", "Tempat paling ajaib di Nangor Falls (dan satu-satunya yang punya diskon 0%!). \nLihatlah Jackalope asli! Lihatlah batu yang menyerupai wajah Stun! \nPeringatan: Barang yang sudah dibeli tidak dapat dikembalikan, apalagi kalau Anda baru sadar itu cuma barang rongsokan yang ditempel lem."},
         {2, "gideon-tent.org", "BACA MASA DEPANMU DI SINI!\nLil' Gideon tahu segalanya tentangmu."},
         {3, "journal-3.nf", "Properti milik Dipper Pinus. Jangan dibaca kecuali kamu siap menghadapi anomali."},
         {4, "batu-ajaib-asli.com", "BATU AJAIB ASLI LANGSUNG DARI GUA MISTERIUS!\nDijamin 100% batu asli."},

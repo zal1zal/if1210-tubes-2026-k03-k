@@ -1,6 +1,7 @@
 #ifndef MENU_H
 #define MENU_H
 
+#include <stdio.h>
 #include "database.h"
 #include "discovery.h"
 #include "search.h"

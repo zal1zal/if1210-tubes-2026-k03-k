@@ -1,8 +1,5 @@
-// Include any necessary headers
 #include <stdio.h>
-#include "../header/discovery.h"
-#include "../header/search.h"
-#include "../header/menu.h" // Header baru untuk membungkus logika menu
+#include "../header/menu.h" 
 
 int main() {
     int value; 
