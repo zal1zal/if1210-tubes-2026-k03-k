@@ -1,10 +1,16 @@
-// Include any necessary headers
 #include <stdio.h>
-#include "../header/tes.h"
+#include "../header/menu.h" 
 
 int main() {
-    // Your code goes here
-    printf("Hello, World!\n");
-    tes();
+    int value; 
+    WebDatabase DB;
+    LCG generator;
+    CacheMap C;
+
+    setupDummyWebsites(&DB);
+    initLCG(&generator, (int)(long)&value); 
+    CreateCache(&C);
+    startMenu(&DB, &generator, &C);
+
     return 0;
 }
