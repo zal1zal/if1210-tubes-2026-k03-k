@@ -1,9 +1,11 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+
 #include "../header/menu.h"
 
 
-void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C) {
+void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G) {
     char command[150];
 
     printf("Selamat datang Gnome!\n");
@@ -22,7 +24,15 @@ void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C) {
         }
         else if (strncmp(command, "open ", 5) == 0) {
             char *url = command + 5;
-            openPage(*DB, C, url);
+            int dbIdx = searchDatabase(*DB, url);
+            if (dbIdx != -1) {
+                G->activeNodeId = DB->data[dbIdx].id;
+            }
+            openPage(*DB, C, G, url);
+        }
+        else if (strncmp(command, "openlinked ", 11) == 0) { 
+            int seq = atoi(command + 11);
+            openLinkedPage(DB, C, G, seq);
         }
         else if (strcmp(command, "exit") == 0) {
             break;

@@ -2,6 +2,7 @@
 #define SEARCH_H
 
 #include <stdio.h>
+
 #include "../header/boolean.h"
 #include "../header/database.h"
 

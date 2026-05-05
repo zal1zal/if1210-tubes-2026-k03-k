@@ -1,3 +1,5 @@
+#include <stdio.h>
+
 #include "../header/cache.h"
 
 void createCache(CacheMap *C) {

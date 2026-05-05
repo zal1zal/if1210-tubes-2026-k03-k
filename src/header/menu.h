@@ -2,12 +2,13 @@
 #define MENU_H
 
 #include <stdio.h>
-#include "database.h"
-#include "discovery.h"
-#include "search.h"
-#include "open-page.h"
+#include "../header/database.h"
+#include "../header/discovery.h"
+#include "../header/search.h"
+#include "../header/open-page.h"
+#include "../header/web-graph.h"
 
-void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C);
+void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G);
 
 void welcomeInterface();
 

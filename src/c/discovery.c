@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+
 #include "../header/discovery.h"
 
 void initLCG(LCG *L, int x) {
