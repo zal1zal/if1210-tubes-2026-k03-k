@@ -35,6 +35,7 @@ void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G) {
             openLinkedPage(DB, C, G, seq);
         }
         else if (strcmp(command, "exit") == 0) {
+            exitProgram();
             break;
         }
     }
