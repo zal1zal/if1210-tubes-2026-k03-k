@@ -5,7 +5,7 @@
 #include "../header/menu.h"
 
 
-void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G) {
+void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, DownloadQueue *myQueue) {
     char command[150];
 
     printf("Selamat datang Gnome!\n");
@@ -33,6 +33,13 @@ void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G) {
         else if (strncmp(command, "openlinked ", 11) == 0) { 
             int seq = atoi(command + 11);
             openLinkedPage(DB, C, G, seq);
+        }
+        else if (strncmp(command, "download ", 9) == 0) {
+            char *url = command + 9;
+            command_download(url, myQueue);
+        }
+        else if (strcmp(command, "tick") == 0) {
+            command_tick(myQueue);
         }
         else if (strcmp(command, "exit") == 0) {
             exitProgram();
