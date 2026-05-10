@@ -2,11 +2,12 @@
 #include "header/menu.h" 
 
 int main() {
-    int value; 
+    int long value;
     WebDatabase DB;
     LCG generator;
     CacheMap C;
     WebGraph G;
+    PageManager PM;
     DownloadQueue myQueue;
     
     CreateQueueEmpty(&myQueue);
@@ -15,7 +16,7 @@ int main() {
     createCache(&C);
     createWebGraph(&G, DB);
     graphRelation(&G);
-    startMenu(&DB, &generator, &C, &G, &myQueue);
-    
+    startMenu(&DB, &generator, &C, &G, &PM, &myQueue);
+
     return 0;
 }

@@ -5,7 +5,7 @@
 #include "../header/menu.h"
 
 
-void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, DownloadQueue *myQueue) {
+void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue) {
     char command[150];
 
     printf("Selamat datang Gnome!\n");
@@ -24,10 +24,6 @@ void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, Downlo
         }
         else if (strncmp(command, "open ", 5) == 0) {
             char *url = command + 5;
-            int dbIdx = searchDatabase(*DB, url);
-            if (dbIdx != -1) {
-                G->activeNodeId = DB->data[dbIdx].id;
-            }
             openPage(*DB, C, G, url);
         }
         else if (strncmp(command, "openlinked ", 11) == 0) { 
@@ -40,6 +36,18 @@ void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, Downlo
         }
         else if (strcmp(command, "tick") == 0) {
             command_tick(myQueue);
+        }
+        else if (strncmp(command, "add_page ", 9) == 0) {
+            char *url = command + 9;
+            addPage(DB, G, PM, url); 
+        }
+        else if (strncmp(command, "edit_page ", 10) == 0) {
+            char *url = command + 10;
+            editPage(DB, G, C, PM, url);
+        }
+        else if (strncmp(command, "delete_page ", 12) == 0) {
+            char *url = command + 12;
+            deletePage(DB, G, C, url);
         }
         else if (strcmp(command, "exit") == 0) {
             exitProgram();
