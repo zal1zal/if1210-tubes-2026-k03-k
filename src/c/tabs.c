@@ -73,7 +73,14 @@ void closetab(tabManager *tabm){
     }
 }
 
-void nexttab(tabManager *tabm, int x){
+void nexttab(tabManager *tabm){
+    char teks[20];
+    scanf("%s", teks);
+    int x;
+    if (!isValid(teks, &x)) {
+        printf("ERROR: Input tidak valid!\n");
+        return;
+    }
     int newIdx = tabm -> activeIdx + x;
     if(newIdx >= tabm -> count){
         printf("ERROR: Posisi tab tidak valid!\n");
@@ -83,7 +90,14 @@ void nexttab(tabManager *tabm, int x){
     printf("Tab saat ini berhasil diganti ke %s.\n", tabm -> tabs[tabm -> activeIdx].name);
 }
 
-void prevtab(tabManager *tabm, int x){
+void prevtab(tabManager *tabm){
+    char teks[20];
+    scanf("%s", teks);
+    int x;
+    if (!isValid(teks, &x)) {
+        printf("ERROR: Input tidak valid!\n");
+        return;
+    }
     int newIdx = tabm -> activeIdx - x;
     if(newIdx < 0){
         printf("ERROR: Posisi tab tidak valid!\n");

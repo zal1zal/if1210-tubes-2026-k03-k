@@ -10,8 +10,9 @@
 #include "../header/web-graph.h"
 #include "../header/download.h"
 #include "../header/exit.h"
+#include "../header/tabs.h"
 
-void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue);
+void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm);
 
 void welcomeInterface();
 

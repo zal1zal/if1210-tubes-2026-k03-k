@@ -5,9 +5,9 @@
 #include "../header/menu.h"
 
 
-void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue) {
+void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm) {
     char command[150];
-
+    
     printf("Selamat datang Gnome!\n");
 
     while (true) {
@@ -25,6 +25,21 @@ void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageMa
         else if (strncmp(command, "open ", 5) == 0) {
             char *url = command + 5;
             openPage(*DB, C, G, url);
+        }
+        else if (strcmp(command, "checktab") == 0) {
+            checktab(tm);
+        } 
+        else if (strcmp(command, "newtab") == 0) {
+            newtab(tm);
+        } 
+        else if (strcmp(command, "closetab") == 0) {
+            closetab(tm);
+        } 
+        else if (strcmp(command, "nexttab") == 0) {
+            nexttab(tm);
+        } 
+        else if (strcmp(command, "prevtab") == 0) {
+            prevtab(tm);
         }
         else if (strncmp(command, "openlinked ", 11) == 0) { 
             int seq = atoi(command + 11);
