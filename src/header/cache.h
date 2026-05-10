@@ -20,6 +20,7 @@ typedef struct {
 void createCache(CacheMap *C);
 int findCache(CacheMap *C, char *url);
 void addCache(CacheMap *C, char *url, char *content);
+void deleteCache(CacheMap *C, char *url);
 
 void shiftLeft(CacheMap *C, int startIdx);
 void updateRecent(CacheMap *C, int idx);

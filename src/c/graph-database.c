@@ -12,7 +12,7 @@ void createWebGraph(WebGraph *G, WebDatabase DB) {
         }
     }
     for (int i = 0; i < DB.nEff; i++) {
-        G->nodes[i] = DB.data[i];
+        G->nodes[DB.data[i].id - 1] = DB.data[i];
         G->nodeCount++;
     }
 }

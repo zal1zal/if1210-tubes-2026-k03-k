@@ -26,6 +26,27 @@ void addCache(CacheMap *C, char *url, char *content) {
     C->Size++;
 }
 
+void deleteCache(CacheMap *C, char *url) {
+    int targetIdx = -1;
+
+    for (int i = 0; i < C->Size; i++) {
+        if (strcmp(C->buffer[i].url, url) == 0) {
+            targetIdx = i;
+            break;
+        }
+    }
+
+    if (targetIdx != -1) {
+        for (int i = targetIdx; i < C->Size - 1; i++) {
+            C->buffer[i] = C->buffer[i + 1];
+        }
+        C->Size--;
+        printf("[Status: Cache-Hit] URL ditemukan di cache dan telah dibersihkan.\n");
+    }
+}
+
+
+
 void shiftLeft(CacheMap *C, int startIdx) {
     int i;
     for (i = startIdx; i < C->Size - 1; i++) {
