@@ -13,7 +13,6 @@ int searchDatabase(WebDatabase W, char *url) {
     return -1;
 }
 
-
 void openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url) {
     int cacheIdx = findCache(C, url);
     int dbIdx = searchDatabase(W, url);

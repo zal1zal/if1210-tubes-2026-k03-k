@@ -4,9 +4,9 @@
 #include "../header/discovery.h"
 
 void initLCG(LCG *L, int x) {
-    L->a = 1103515245;
-    L->c = 12345;
-    L->m = 2147483647;
+    L->a = 5;
+    L->c = 3;
+    L->m = 16;
     L->x = x;
 }
 

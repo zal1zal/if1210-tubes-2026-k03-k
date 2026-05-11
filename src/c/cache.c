@@ -45,8 +45,6 @@ void deleteCache(CacheMap *C, char *url) {
     }
 }
 
-
-
 void shiftLeft(CacheMap *C, int startIdx) {
     int i;
     for (i = startIdx; i < C->Size - 1; i++) {
