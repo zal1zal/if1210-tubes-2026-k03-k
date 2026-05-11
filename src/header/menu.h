@@ -11,6 +11,7 @@
 #include "../header/download.h"
 #include "../header/exit.h"
 #include "../header/tabs.h"
+#include "../header/back-forward.h"
 
 void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm);
 

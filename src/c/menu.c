@@ -24,30 +24,13 @@ void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageMa
         }
         else if (strncmp(command, "open ", 5) == 0) {
             char *url = command + 5;
-            if (strlen(currTab->currentURL) > 0) {
-                push(&(currTab->backStack), currTab->currentURL);
-            }
-            initStack(&(currTab->forwardStack));
-            strcpy(currTab->currentURL, url);
-            openPage(*DB, C, G, url);
+            historyOpen(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, url, *DB, C, G);
         }
         else if (strcmp(command, "back") == 0) {
-            if (isEmpty(currTab->backStack)) {
-                printf("[E-NFB-701]\n");
-            } else {
-                push(&(currTab->forwardStack), currTab->currentURL);
-                pop(&(currTab->backStack), currTab->currentURL);
-                openPage(*DB, C, G, currTab->currentURL);
-            }
+            historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G);
         }
         else if (strcmp(command, "forward") == 0) {
-            if (isEmpty(currTab->forwardStack)) {
-                printf("[E-NFB-702]\n");
-            } else {
-                push(&(currTab->backStack), currTab->currentURL);
-                pop(&(currTab->forwardStack), currTab->currentURL);
-                openPage(*DB, C, G, currTab->currentURL);
-            }
+            historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G);
         }
         else if (strcmp(command, "checktab") == 0) {
             checktab(tm);

@@ -1,7 +1,7 @@
 #ifndef TABS_H
 #define TABS_H
 
-#include "history.h" 
+#include "../header/back-forward.h" 
 
 #define TABS_MAX_AMOUNT 10
 
@@ -21,5 +21,11 @@ typedef struct {
 } tabManager;
 
 void initTabManager(tabManager *TM);
+void initTabs(tabManager *tabm);
+void checktab(tabManager *tabm);
+void newtab(tabManager *tabm);
+void closetab(tabManager *tabm);
+void nexttab(tabManager *tabm);
+void prevtab(tabManager *tabm);
 
 #endif
