@@ -1,9 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-
 #include "../header/menu.h"
-
 
 void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm) {
     char command[150];
@@ -15,6 +13,8 @@ void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageMa
         if (fgets(command, sizeof(command), stdin) == NULL) break;
         command[strcspn(command, "\n")] = 0;
 
+        Tab *currTab = &tm->tabs[tm->activeIdx];
+
         if (strcmp(command, "discover") == 0) {
             discover(*DB, generator);
         } 
@@ -24,7 +24,30 @@ void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageMa
         }
         else if (strncmp(command, "open ", 5) == 0) {
             char *url = command + 5;
+            if (strlen(currTab->currentURL) > 0) {
+                push(&(currTab->backStack), currTab->currentURL);
+            }
+            initStack(&(currTab->forwardStack));
+            strcpy(currTab->currentURL, url);
             openPage(*DB, C, G, url);
+        }
+        else if (strcmp(command, "back") == 0) {
+            if (isEmpty(currTab->backStack)) {
+                printf("[E-NFB-701]\n");
+            } else {
+                push(&(currTab->forwardStack), currTab->currentURL);
+                pop(&(currTab->backStack), currTab->currentURL);
+                openPage(*DB, C, G, currTab->currentURL);
+            }
+        }
+        else if (strcmp(command, "forward") == 0) {
+            if (isEmpty(currTab->forwardStack)) {
+                printf("[E-NFB-702]\n");
+            } else {
+                push(&(currTab->backStack), currTab->currentURL);
+                pop(&(currTab->forwardStack), currTab->currentURL);
+                openPage(*DB, C, G, currTab->currentURL);
+            }
         }
         else if (strcmp(command, "checktab") == 0) {
             checktab(tm);

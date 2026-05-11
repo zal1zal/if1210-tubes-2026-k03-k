@@ -1,31 +1,25 @@
 #ifndef TABS_H
 #define TABS_H
 
-#define TABS_MAX_AMOUNT 100
+#include "history.h" 
 
-typedef struct{
+#define TABS_MAX_AMOUNT 10
+
+typedef struct {
     char name[10];
-}Tab;
+    unsigned int session_token; 
+    char currentURL[255];
+    HistoryStack backStack;    
+    HistoryStack forwardStack; 
+} Tab;
 
-typedef struct{
+typedef struct {
     Tab tabs[TABS_MAX_AMOUNT];
+    int activeIdx;
     int count;
     int tabCounter;
-    int activeIdx;
 } tabManager;
 
-void initTabs(tabManager *tabm);
-
-void checktab(tabManager *tabm);
-
-void newtab(tabManager *tabm);
-
-void closetab(tabManager *tabm);
-
-void prevtab(tabManager *tabm);
-
-void nexttab(tabManager *tabm);
-
-int isValid(char *str, int *result);
+void initTabManager(tabManager *TM);
 
 #endif
