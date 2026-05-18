@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <string.h>
 
-
 int findPageIdx(WebDatabase *DB, const char *url) {
     for (int i = 0; i < DB->nEff; i++) {
         if (strcmp(DB->data[i].url, url) == 0) return i;
@@ -28,6 +27,10 @@ void clearGraphEdges(WebGraph *G, int targetId) {
 }
 
 void addPage(WebDatabase *DB, WebGraph *G, PageManager *PM, char *url) {
+    if (!isValidURL(url)) {
+        printf("URL tidak sesuai dengan aturan regex!\n");
+        return;
+    }
     if (DB->nEff >= MAX_WEB_PAGES) {
         printf("Database penuh!\n");
         return;
@@ -49,6 +52,7 @@ void addPage(WebDatabase *DB, WebGraph *G, PageManager *PM, char *url) {
             strcat(PM->tempPage.content, " ");
         }
     }
+    while (getchar() != '\n');
 
     DB->data[DB->nEff] = PM->tempPage;
     DB->nEff++;
@@ -58,6 +62,11 @@ void addPage(WebDatabase *DB, WebGraph *G, PageManager *PM, char *url) {
     printf("Masukkan linked pages (Ketik 'DONE' atau 'SKIP'):\n");
     while (scanf("%s", PM->targetUrl) && strcmp(PM->targetUrl, "DONE") != 0) {
         if (strcmp(PM->targetUrl, "SKIP") == 0) break;
+
+        if (!isValidURL(PM->targetUrl)) {
+            printf("URL tidak sesuai dengan aturan regex!\n");
+            continue;
+        }
 
         int tIdx = findPageIdx(DB, PM->targetUrl);
         int linkedId;
@@ -82,10 +91,15 @@ void addPage(WebDatabase *DB, WebGraph *G, PageManager *PM, char *url) {
         }
         addEdge(G, newId, linkedId);
     }
+    while (getchar() != '\n');
     printf("Halaman '%s' berhasil ditambahkan!\n", url);
 }
 
 void editPage(WebDatabase *DB, WebGraph *G, CacheMap *C, PageManager *PM, char *url) {
+    if (!isValidURL(url)) {
+        printf("URL tidak sesuai dengan aturan regex!\n");
+        return;
+    }
     int idx = findPageIdx(DB, url);
     if (idx == -1) {
         printf("Halaman '%s' tidak ditemukan!\n", url);
@@ -102,6 +116,7 @@ void editPage(WebDatabase *DB, WebGraph *G, CacheMap *C, PageManager *PM, char *
             strcat(DB->data[idx].content, " ");
         }
     }
+    while (getchar() != '\n');
 
     G->nodes[DB->data[idx].id - 1] = DB->data[idx];
     deleteCache(C, url);
@@ -109,6 +124,10 @@ void editPage(WebDatabase *DB, WebGraph *G, CacheMap *C, PageManager *PM, char *
 }
 
 void deletePage(WebDatabase *DB, WebGraph *G, CacheMap *C, char *url) {
+    if (!isValidURL(url)) {
+        printf("URL tidak sesuai dengan aturan regex!\n");
+        return;
+    }
     int idx = findPageIdx(DB, url);
     if (idx == -1) {
         printf("Halaman '%s' tidak ditemukan!\n", url);
