@@ -7,7 +7,6 @@
 
 typedef struct {
     char name[10];
-    unsigned int session_token; 
     char currentURL[255];
     HistoryStack backStack;    
     HistoryStack forwardStack; 
@@ -20,7 +19,6 @@ typedef struct {
     int tabCounter;
 } tabManager;
 
-void initTabManager(tabManager *TM);
 void initTabs(tabManager *tabm);
 void checktab(tabManager *tabm);
 void newtab(tabManager *tabm);

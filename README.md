@@ -6,14 +6,14 @@ Template Tugas Besar IF1210 Algoritma dan Pemrograman 1 2026
 
 ```text
 .
-├── Makefile            # Instruksi kompilasi otomatis
-├── header/             # Tempat menyimpan semua file header (.h)
-│   └── tes.h
-├── src/                # Tempat menyimpan semua file sumber (.c)
-│   ├── main.c
-│   └── tes.c
-└── build/              # Folder output hasil kompilasi (otomatis dibuat)
-    └── alprog1         # Executable file (hasil build)
+├── config/             # Konfigurasi atau file data
+├── doc/                # Dokumentasi proyek
+├── src/                # File utama source code
+│   ├── c/              # Modul-modul (.c) seperti tab-history.c, menu.c, dll.
+│   ├── header/         # File definisi modul (.h)
+│   ├── main.c          # Entry point utama program
+│   └── Makefile        # Script kompilasi
+└── README.md           # Panduan proyek
 ```
 
 ## Persyaratan

@@ -3,26 +3,28 @@
 
 #include <stdio.h>
 #include <string.h>
-#include "database.h"
+#include <stdlib.h>
+#include "../header/database.h"
+#include "../header/warna.h"
 
 #define CACHE_MAX_AMOUNT 10
+#define CACHE_BUCKETS 13
 
-typedef struct {
+typedef struct CacheNode {
     char url[MAX_URL];
     char content[MAX_CONTENT];
-} CacheEntry;
+    struct CacheNode *next;
+} CacheNode;
 
 typedef struct {
-    CacheEntry buffer[CACHE_MAX_AMOUNT];
-    int Size;
+    CacheNode *buckets[CACHE_BUCKETS];
+    int size;
 } CacheMap;
 
+int hashUrl(const char *url);
 void createCache(CacheMap *C);
-int findCache(CacheMap *C, char *url);
+char* findCache(CacheMap *C, char *url);
 void addCache(CacheMap *C, char *url, char *content);
 void deleteCache(CacheMap *C, char *url);
-
-void shiftLeft(CacheMap *C, int startIdx);
-void updateRecent(CacheMap *C, int idx);
 
 #endif

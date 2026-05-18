@@ -1,61 +1,81 @@
 #include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 
 #include "../header/cache.h"
 
-void createCache(CacheMap *C) {
-    C->Size = 0;
+int hashUrl(const char *url) {
+    int sum = 0;
+    while (*url) sum += (unsigned char)(*url++);
+    return sum % CACHE_BUCKETS;
 }
 
-int findCache(CacheMap *C, char *url) {
-    int i;
-    for (i = 0; i < C->Size; i++) {
-        if (strcmp(C->buffer[i].url, url) == 0) {
-            updateRecent(C, i);
-            return C->Size - 1;
-        }
+void createCache(CacheMap *C) {
+    C->size = 0;
+    for (int i = 0; i < CACHE_BUCKETS; i++) C->buckets[i] = NULL;
+}
+
+char* findCache(CacheMap *C, char *url) {
+    int bucket = hashUrl(url);
+    CacheNode *curr = C->buckets[bucket];
+    while (curr) {
+        if (strcmp(curr->url, url) == 0) return curr->content;
+        curr = curr->next;
     }
-    return -1;
+    return NULL;
 }
 
 void addCache(CacheMap *C, char *url, char *content) {
-    if (C->Size == CACHE_MAX_AMOUNT) {
-        shiftLeft(C, 0);
+    int bucket = hashUrl(url);
+
+    CacheNode *curr = C->buckets[bucket];
+    while (curr) {
+        if (strcmp(curr->url, url) == 0) {
+            strncpy(curr->content, content, MAX_CONTENT - 1);
+            curr->content[MAX_CONTENT - 1] = '\0';
+            return;
+        }
+        curr = curr->next;
     }
-    strcpy(C->buffer[C->Size].url, url);
-    strcpy(C->buffer[C->Size].content, content);
-    C->Size++;
+
+    if (C->size >= CACHE_MAX_AMOUNT) {
+        for (int i = 0; i < CACHE_BUCKETS; i++) {
+            if (C->buckets[i]) {
+                CacheNode *evict = C->buckets[i];
+                C->buckets[i] = evict->next;
+                free(evict);
+                C->size--;
+                break;
+            }
+        }
+    }
+
+    CacheNode *newNode = (CacheNode*)malloc(sizeof(CacheNode));
+    if (!newNode) return;
+    strncpy(newNode->url, url, MAX_URL - 1);
+    newNode->url[MAX_URL - 1] = '\0';
+    strncpy(newNode->content, content, MAX_CONTENT - 1);
+    newNode->content[MAX_CONTENT - 1] = '\0';
+    newNode->next = C->buckets[bucket];
+    C->buckets[bucket] = newNode;
+    C->size++;
 }
 
 void deleteCache(CacheMap *C, char *url) {
-    int targetIdx = -1;
+    int bucket = hashUrl(url);
+    CacheNode *curr = C->buckets[bucket];
+    CacheNode *prev = NULL;
 
-    for (int i = 0; i < C->Size; i++) {
-        if (strcmp(C->buffer[i].url, url) == 0) {
-            targetIdx = i;
-            break;
+    while (curr) {
+        if (strcmp(curr->url, url) == 0) {
+            if (prev) prev->next = curr->next;
+            else C->buckets[bucket] = curr->next;
+            free(curr);
+            C->size--;
+            printf(GREEN "[Status: Cache-Hit] URL ditemukan di cache dan telah dibersihkan.\n" RESET);
+            return;
         }
+        prev = curr;
+        curr = curr->next;
     }
-
-    if (targetIdx != -1) {
-        for (int i = targetIdx; i < C->Size - 1; i++) {
-            C->buffer[i] = C->buffer[i + 1];
-        }
-        C->Size--;
-        printf("[Status: Cache-Hit] URL ditemukan di cache dan telah dibersihkan.\n");
-    }
-}
-
-void shiftLeft(CacheMap *C, int startIdx) {
-    int i;
-    for (i = startIdx; i < C->Size - 1; i++) {
-        C->buffer[i] = C->buffer[i + 1];
-    }
-    C->Size--;
-}
-
-void updateRecent(CacheMap *C, int idx) {
-    CacheEntry temp = C->buffer[idx];
-    shiftLeft(C, idx);
-    C->buffer[C->Size] = temp;
-    C->Size++;
 }

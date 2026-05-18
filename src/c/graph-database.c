@@ -24,8 +24,14 @@ void addEdge(WebGraph *G, int idSumber, int idTujuan) {
 }
 
 void graphRelation(WebGraph *G) {
-    // nanti ditambahin lagi
-    addEdge(G, 1, 2); 
+    addEdge(G, 1, 2);
     addEdge(G, 2, 1);
     addEdge(G, 16, 6);
+    addEdge(G, 6, 16);
+    addEdge(G, 15, 14);
+    addEdge(G, 14, 15);
+    addEdge(G, 7, 3);
+    addEdge(G, 3, 7);
+    addEdge(G, 5, 4);
+    addEdge(G, 4, 5);
 }
