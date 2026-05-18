@@ -3,34 +3,87 @@
 #include <stdlib.h>
 #include "../header/menu.h"
 
-void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm) {
+void welcomeInterface(){
+    printf("\n");
+    printf(GREEN "                                          __ _ _ __   ___  _ __ ___   ___ \n");
+    printf(GREEN "                                         / _` | '_ \\ / _ \\| '_ ` _ \\ / _ \\\n");
+    printf(GREEN "                                        | (_| | | | | (_) | | | | | |  __/\n");
+    printf(GREEN "                                         \\__, |_| |_|\\___/|_| |_| |_|\\___|\n");
+    printf(GREEN "                                          __/ |                           \n");
+    printf(GREEN "                                         |___/                            \n");
+    printf(CYAN  "                                       _                                     \n");
+    printf(CYAN  "                                      | |                                    \n");
+    printf(CYAN  "                                      | |__  _ __ _____      _____  ___ _ __ \n");
+    printf(CYAN  "                                      | '_ \\| '__/ _ \\ \\ /\\ / / __|/ _ \\ '__|\n");
+    printf(CYAN  "                                      | |_) | | | (_) \\ V  V /\\__ \\  __/ |   \n");
+    printf(CYAN  "                                      |_.__/|_|  \\___/ \\_/\\_/ |___/\\___|_|   \n\n" RESET);
+    printf(BLUE "Silahkan masukkan command, ketik "RESET""RED"'help'"RESET""BLUE" untuk bantuan.\n" RESET);
+}
+
+void helpMenu() {
+    printf("\n");
+    printf(CYAN "=================================== " RESET "HELP MENU" CYAN " ===================================\n" RESET);
+    printf(YELLOW "Halo, kamu memanggil command help. Kamu pasti sedang kebingungan. \nBerikut adalah fitur yang bisa kamu gunakan di GNOME BROWSER:\n" RESET);
+    printf(GREEN "1.  discover" RESET "             : Menampilkan daftar URL rekomendasi.\n");
+    printf(GREEN "2.  search <query>" RESET "       : Mencari halaman web berdasarkan query.\n");
+    printf(GREEN "3.  open <url>" RESET "           : Membuka halaman web dengan URL tertentu.\n");
+    printf(GREEN "4.  view_tab_history" RESET "     : Menampilkan riwayat halaman pada tab saat ini.\n");
+    printf(GREEN "5.  back" RESET "                 : Kembali ke halaman sebelumnya.\n");
+    printf(GREEN "6.  back <steps>" RESET "         : Kembali ke halaman sebelumnya sebanyak 'steps'.\n");
+    printf(GREEN "7.  forward" RESET "              : Maju ke halaman berikutnya.\n");
+    printf(GREEN "8.  forward <steps>" RESET "      : Maju ke halaman berikutnya sebanyak 'steps'.\n");
+    printf(GREEN "9.  checktab" RESET "             : Mengecek status dan daftar semua tab.\n");
+    printf(GREEN "10. newtab" RESET "               : Membuka tab baru.\n");
+    printf(GREEN "11. closetab" RESET "             : Menutup tab saat ini.\n");
+    printf(GREEN "12. nexttab" RESET "              : Berpindah ke tab berikutnya.\n");
+    printf(GREEN "13. prevtab" RESET "              : Berpindah ke tab sebelumnya.\n");
+    printf(GREEN "14. openlinked <node>" RESET "    : Membuka link dari halaman web saat ini.\n");
+    printf(GREEN "15. download <url>" RESET "       : Mengunduh file/halaman berdasarkan URL.\n");
+    printf(GREEN "16. tick" RESET "                 : Memajukan proses unduhan 1 detik/langkah.\n");
+    printf(GREEN "17. add_page <url>" RESET "       : Menambahkan halaman web baru ke sistem.\n");
+    printf(GREEN "18. edit_page <url>" RESET "      : Mengedit halaman web di sistem.\n");
+    printf(GREEN "19. delete_page <url>" RESET "    : Menghapus halaman web dari sistem.\n");
+    printf(GREEN "20. help" RESET "                 : Menampilkan panduan fitur GNOME BROWSER.\n");
+    printf(GREEN "21. exit" RESET "                 : Keluar dari program.\n");
+    printf(CYAN "=================================================================================\n\n" RESET);
+    printf(BLUE "Silahkan masukkan command yang kamu inginkan\n" RESET);
+}
+
+void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm) {
     char command[150];
-    
-    printf("Selamat datang Gnome!\n");
 
     while (true) {
-        printf(">>> ");
+        printf(LGREEN ">>> " RESET);
         if (fgets(command, sizeof(command), stdin) == NULL) break;
         command[strcspn(command, "\n")] = 0;
 
         Tab *currTab = &tm->tabs[tm->activeIdx];
 
         if (strcmp(command, "discover") == 0) {
-            discover(*DB, generator);
+            discover(*DB, L);
         } 
         else if (strncmp(command, "search ", 7) == 0) {
             char *query = command + 7;
-            searching(*DB, query);
+            search(*DB, query);
         }
         else if (strncmp(command, "open ", 5) == 0) {
             char *url = command + 5;
             historyOpen(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, url, *DB, C, G);
         }
+        else if (strcmp(command, "view_tab_history") == 0) {
+            viewTabHistory(currTab->backStack, currTab->forwardStack, currTab->currentURL);
+        }
         else if (strcmp(command, "back") == 0) {
-            historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G);
+            historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, "");
+        }
+        else if (strncmp(command, "back ", 5) == 0) {
+            historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, command + 5);
         }
         else if (strcmp(command, "forward") == 0) {
-            historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G);
+            historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, "");
+        }
+        else if (strncmp(command, "forward ", 8) == 0) {
+            historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, command + 8);
         }
         else if (strcmp(command, "checktab") == 0) {
             checktab(tm);
@@ -48,8 +101,7 @@ void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageMa
             prevtab(tm);
         }
         else if (strncmp(command, "openlinked ", 11) == 0) { 
-            int seq = atoi(command + 11);
-            openLinkedPage(DB, C, G, seq);
+            openLinkedPage(DB, C, G, command + 11);
         }
         else if (strncmp(command, "download ", 9) == 0) {
             char *url = command + 9;
@@ -70,9 +122,15 @@ void startMenu(WebDatabase *DB, LCG *generator, CacheMap *C, WebGraph *G, PageMa
             char *url = command + 12;
             deletePage(DB, G, C, url);
         }
+        else if (strcmp(command, "help") == 0) {
+            helpMenu();
+        }
         else if (strcmp(command, "exit") == 0) {
             exitProgram();
             break;
+        }
+        else {
+            printf(RED "Command tidak dikenali! Ketik 'help' untuk melihat daftar command.\n\n" RESET);
         }
     }
 }

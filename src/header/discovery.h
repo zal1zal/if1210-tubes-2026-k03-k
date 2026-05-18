@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include "../header/boolean.h"
 #include "../header/database.h"
+#include "../header/warna.h"
 
 typedef struct {
     int a;
@@ -12,7 +13,8 @@ typedef struct {
     int x;
 } LCG;
 
-void initLCG(LCG *L, int x);
+
+void initLCG(LCG *L);
 
 int randomLCG(LCG *L);
 

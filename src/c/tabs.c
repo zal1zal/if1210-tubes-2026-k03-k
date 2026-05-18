@@ -20,7 +20,6 @@ void initTabs(tabManager *tabm){
     tabm->tabCounter = 2;
 
     strcpy(tabm->tabs[0].name, "TAB1");
-    tabm->tabs[0].session_token = 0xBEEF;
     strcpy(tabm->tabs[0].currentURL, "");
     initStack(&(tabm->tabs[0].backStack));
     initStack(&(tabm->tabs[0].forwardStack));
@@ -31,35 +30,34 @@ void checktab (tabManager *tabm){
     for(int i=0; i < tabm->count; i++){
         printf("[%d] %s\n", i+1, tabm->tabs[i].name);
     }
-    printf("Current tab: %s\n", tabm->tabs[tabm->activeIdx].name);
+    printf(YELLOW "Current tab: %s\n" RESET, tabm->tabs[tabm->activeIdx].name);
 }
 
 void newtab(tabManager *tabm){
     if(tabm->count >= TABS_MAX_AMOUNT){
-        printf("ERROR: Jumlah tab tidak bisa melebihi batas maksimum!\n");
+        printf(RED "ERROR: Jumlah tab tidak bisa melebihi batas maksimum!\n" RESET);
         return;
     }
     
     int idx = tabm->count;
     sprintf(tabm->tabs[idx].name, "TAB%d", tabm->tabCounter);
 
-    tabm->tabs[idx].session_token = 0xBEEF;
     strcpy(tabm->tabs[idx].currentURL, "");
     initStack(&(tabm->tabs[idx].backStack));
     initStack(&(tabm->tabs[idx].forwardStack));
 
     tabm->tabCounter++;
     tabm->count++;
-    printf("Tab baru (%s) berhasil dibuat!\n", tabm->tabs[idx].name);
+    printf(GREEN "Tab baru (%s) berhasil dibuat!\n" RESET, tabm->tabs[idx].name);
 }
 
 void closetab(tabManager *tabm){
     if(tabm->count == 1){
-        printf("ERROR: Tidak bisa menutup tab, tab minimal berjumlah 1!\n");
+        printf(RED "ERROR: Tidak bisa menutup tab, tab minimal berjumlah 1!\n" RESET);
         return;
     }
 
-    printf("%s berhasil ditutup\n", tabm->tabs[tabm->activeIdx].name);
+    printf(GREEN "%s berhasil ditutup\n" RESET, tabm->tabs[tabm->activeIdx].name);
     for(int i = tabm->activeIdx; i < tabm->count - 1; i++){
         tabm->tabs[i] = tabm->tabs[i+1];
     }
@@ -73,33 +71,35 @@ void closetab(tabManager *tabm){
 void nexttab(tabManager *tabm){
     char teks[20];
     scanf("%s", teks);
+    while (getchar() != '\n');
     int x;
     if (!isValid(teks, &x)) {
-        printf("ERROR: Input tidak valid!\n");
+        printf(RED "ERROR: Input tidak valid!\n" RESET);
         return;
     }
     int newIdx = tabm->activeIdx + x;
     if(newIdx >= tabm->count){
-        printf("ERROR: Posisi tab tidak valid!\n");
+        printf(RED "ERROR: Posisi tab tidak valid!\n" RESET);
         return;
     }
     tabm->activeIdx = newIdx;
-    printf("Tab saat ini berhasil diganti ke %s.\n", tabm->tabs[tabm->activeIdx].name);
+    printf(GREEN "Tab saat ini berhasil diganti ke %s.\n" RESET, tabm->tabs[tabm->activeIdx].name);
 }
 
 void prevtab(tabManager *tabm){
     char teks[20];
     scanf("%s", teks);
+    while (getchar() != '\n');
     int x;
     if (!isValid(teks, &x)) {
-        printf("ERROR: Input tidak valid!\n");
+        printf(RED "ERROR: Input tidak valid!\n" RESET);
         return;
     }
     int newIdx = tabm->activeIdx - x;
     if(newIdx < 0){
-        printf("ERROR: Posisi tab tidak valid!\n");
+        printf(RED "ERROR: Posisi tab tidak valid!\n" RESET);
         return;
     }
     tabm->activeIdx = newIdx;
-    printf("Tab saat ini berhasil diganti ke %s.\n", tabm->tabs[tabm->activeIdx].name);
+    printf(GREEN "Tab saat ini berhasil diganti ke %s.\n" RESET, tabm->tabs[tabm->activeIdx].name);
 }

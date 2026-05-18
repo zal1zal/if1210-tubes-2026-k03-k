@@ -1,9 +1,9 @@
-#ifndef HISTORY_H
-#define HISTORY_H
+#ifndef TAB_HISTORY_H
+#define TAB_HISTORY_H
 
-#include "database.h"
-#include "cache.h"
-#include "web-graph.h"
+#include "../header/database.h"
+#include "../header/cache.h"
+#include "../header/web-graph.h"
 
 #define MAX_HISTORY 30
 
@@ -19,7 +19,8 @@ void push(HistoryStack *S, char *url);
 void pop(HistoryStack *S, char *result);
 
 void historyOpen(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, char *newURL, WebDatabase W, CacheMap *C, WebGraph *G);
-void historyBack(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G);
-void historyForward(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G);
+void viewTabHistory(HistoryStack backStack, HistoryStack forwardStack, char *currentURL);
+void historyBack(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G, char *steps_str);
+void historyForward(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G, char *steps_str);
 
 #endif

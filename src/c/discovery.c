@@ -3,15 +3,14 @@
 
 #include "../header/discovery.h"
 
-void initLCG(LCG *L, int x) {
+void initLCG(LCG *L) {
     L->a = 5;
     L->c = 3;
-    L->m = 16;
-    L->x = x;
+    L->m = 14;
+    L->x = 5;
 }
 
 int randomLCG(LCG *L) {
-    // LCG: Xn+1 = (a * Xn + c) mod m
     L->x = (L->a * L->x + L->c) % L->m;
     return L->x;
 }
@@ -31,7 +30,7 @@ void discover(WebDatabase W, LCG *L) {
     int count = 0;
     
     if (W.nEff == 0) {
-        printf("Database kosong\n");
+        printf(RED "Database kosong\n" RESET);
         return;
     }
 
@@ -41,7 +40,7 @@ void discover(WebDatabase W, LCG *L) {
         target = 5;
     }
 
-    printf("Berikut adalah beberapa halaman yang mungkin menarik untukmu:\n");
+    printf(MAGENTA "Berikut adalah beberapa halaman yang mungkin menarik untukmu:\n" RESET);
     while (count < target) {
         int val = randomLCG(L);
         if (val < 0) {
@@ -51,7 +50,7 @@ void discover(WebDatabase W, LCG *L) {
 
         if (!isChosen(DaftarTerpilih, count, i)) {
             DaftarTerpilih[count++] = i;
-            printf("- %s\n", W.data[i].url);
+            printf(CYAN "- %s\n" RESET, W.data[i].url);
         }
     }
 }

@@ -5,7 +5,7 @@
 #include "../header/open-page.h"
 
 void displayLinkedPages(WebGraph G, int currentId);
-int getLinkedPageId(WebGraph G, int currentId, int sequenceNum);
-void openLinkedPage(WebDatabase *DB, CacheMap *C, WebGraph *G, int seq);
+int getLinkedId(WebGraph G, int currentId, int sequenceNum);
+void openLinkedPage(WebDatabase *DB, CacheMap *C, WebGraph *G, char *str);
 
 #endif

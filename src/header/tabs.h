@@ -7,7 +7,6 @@
 
 typedef struct {
     char name[10];
-    unsigned int session_token; 
     char currentURL[255];
     HistoryStack backStack;    
     HistoryStack forwardStack; 
