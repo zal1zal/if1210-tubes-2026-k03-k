@@ -3,8 +3,7 @@
 
 #include <stdio.h>
 #include <string.h>
-#include "../header/boolean.h"
-#include "../header/warna.h"
+#include "boolean.h"
 
 #define DOWNLOAD_MAX_AMOUNT 5
 #define IDX_UNDEF -1

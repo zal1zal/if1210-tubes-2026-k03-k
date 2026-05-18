@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include "../header/download.h"
-#include "../header/database.h"
 
 void CreateQueueEmpty(DownloadQueue *Q) {
     Q->head = IDX_UNDEF; Q->tail = IDX_UNDEF;
@@ -34,12 +33,8 @@ void dequeue(DownloadQueue *Q, DownloadInfo *val) {
 }
 
 void command_download(char* url, DownloadQueue *Q) {
-    if (!isValidURL(url)) {
-        printf(RED "URL tidak sesuai dengan aturan regex!\n" RESET);
-        return;
-    }
     if (IsQueueFull(*Q)) {
-        printf(RED "Download tidak diterima, antrian sudah penuh.\n" RESET);
+        printf("Download tidak diterima, antrian sudah penuh.\n");
         return;
     }
 
@@ -60,14 +55,14 @@ void command_download(char* url, DownloadQueue *Q) {
         pending += Q->buffer[Q->tail].tick;
 
         enqueue(Q, url, n);
-        printf(YELLOW "Download %s (%d ticks) -> antrian no %d, %d ticks masih tertunda dari antrian sebelumnya\n" RESET, 
+        printf("Download %s (%d ticks) -> antrian no %d, %d ticks masih tertunda dari antrian sebelumnya\n", 
                url, n, QueueLength(*Q), pending);
     }
 }
 
 void command_tick(DownloadQueue *Q) {
     if (IsQueueEmpty(*Q)) {
-        printf(GRAY "Antrian download saat ini kosong.\n" RESET);
+        printf("Antrian download saat ini kosong.\n");
         return;
     }
 
@@ -79,11 +74,11 @@ void command_tick(DownloadQueue *Q) {
         printf("%s selesai terdownload!\n", info.url);
         
         if (!IsQueueEmpty(*Q)) {
-            printf(YELLOW "Lanjut downloading %s... (%d ticks tersisa)\n" RESET , 
+            printf("Lanjut downloading %s... (%d ticks tersisa)\n", 
                    Q->buffer[Q->head].url, Q->buffer[Q->head].tick);
         }
     } else {
-        printf(YELLOW "Downloading %s... (%d ticks tersisa)\n" RESET, 
+        printf("Downloading %s... (%d ticks tersisa)\n", 
                Q->buffer[Q->head].url, Q->buffer[Q->head].tick);
     }
 }

@@ -3,33 +3,26 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <stdlib.h>
-#include "../header/database.h"
-#include "../header/warna.h"
+#include "database.h"
 
 #define CACHE_MAX_AMOUNT 10
-#define CACHE_BUCKETS 13  /* Bilangan prima untuk distribusi bucket merata */
 
-/* Node dalam satu bucket — chaining untuk collision handling */
-typedef struct CacheNode {
+typedef struct {
     char url[MAX_URL];
     char content[MAX_CONTENT];
-    struct CacheNode *next;
-} CacheNode;
+} CacheEntry;
 
-/* ADT Map: Hash Map dengan Separate Chaining
- * Key   = URL (string)
- * Value = Content (string)
- * Hash  = sum ASCII % CACHE_BUCKETS                */
 typedef struct {
-    CacheNode *buckets[CACHE_BUCKETS];
-    int size;
+    CacheEntry buffer[CACHE_MAX_AMOUNT];
+    int Size;
 } CacheMap;
 
-int   hashUrl(const char *url);
-void  createCache(CacheMap *C);
-char* findCache(CacheMap *C, char *url);   /* Return: pointer content, atau NULL jika tidak ada */
-void  addCache(CacheMap *C, char *url, char *content);
-void  deleteCache(CacheMap *C, char *url);
+void createCache(CacheMap *C);
+int findCache(CacheMap *C, char *url);
+void addCache(CacheMap *C, char *url, char *content);
+void deleteCache(CacheMap *C, char *url);
+
+void shiftLeft(CacheMap *C, int startIdx);
+void updateRecent(CacheMap *C, int idx);
 
 #endif

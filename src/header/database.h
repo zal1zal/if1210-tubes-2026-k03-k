@@ -20,6 +20,5 @@ typedef struct {
 } WebDatabase;
 
 void setupDummyWebsites(WebDatabase *W);
-boolean isValidURL(char *url);
 
 #endif
