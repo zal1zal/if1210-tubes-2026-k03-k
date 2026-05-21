@@ -1,9 +1,10 @@
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include "../header/global-history.h"
 #include "../header/warna.h"
 
-static int findHistoryIndex(GlobalHistory *H, const char *url) {
+int findHistoryIndex(GlobalHistory *H, const char *url) {
     for (int i = 0; i < H->count; i++) {
         if (strcmp(H->entries[i].url, url) == 0) {
             return i;
@@ -12,12 +13,24 @@ static int findHistoryIndex(GlobalHistory *H, const char *url) {
     return -1;
 }
 
-static void moveHistoryEntryToFront(GlobalHistory *H, int idx) {
+void moveHistoryEntryToFront(GlobalHistory *H, int idx) {
     GlobalHistoryEntry temp = H->entries[idx];
     for (int i = idx; i > 0; i--) {
         H->entries[i] = H->entries[i - 1];
     }
     H->entries[0] = temp;
+}
+
+void setCurrentTimestamp(char *dest, int size) {
+    time_t now = time(NULL);
+    struct tm *local = localtime(&now);
+
+    if (local != NULL) {
+        strftime(dest, size, "%H:%M", local);
+    } else {
+        strncpy(dest, "unknown", size - 1);
+        dest[size - 1] = '\0';
+    }
 }
 
 void initGlobalHistory(GlobalHistory *H) {
@@ -34,7 +47,7 @@ void recordGlobalHistory(GlobalHistory *H, const char *url) {
 
     int idx = findHistoryIndex(H, url);
     if (idx != -1) {
-        H->entries[idx].lastAccessTime = H->accessCounter;
+        H->entries[idx].lastAccessOrder = H->accessCounter;
         moveHistoryEntryToFront(H, idx);
         return;
     }
@@ -49,7 +62,8 @@ void recordGlobalHistory(GlobalHistory *H, const char *url) {
 
     strncpy(H->entries[0].url, url, MAX_URL - 1);
     H->entries[0].url[MAX_URL - 1] = '\0';
-    H->entries[0].lastAccessTime = H->accessCounter;
+    H->entries[0].lastAccessOrder = H->accessCounter;
+    setCurrentTimestamp(H->entries[0].lastAccessTime, HISTORY_TIME_MAX);
 }
 
 void displayGlobalHistory(GlobalHistory H) {
@@ -58,8 +72,8 @@ void displayGlobalHistory(GlobalHistory H) {
         return;
     }
 
-    printf(GREEN "Global History:\n" RESET);
+    printf(GREEN "Riwayat halaman yang pernah dikunjungi:\n" RESET);
     for (int i = 0; i < H.count; i++) {
-        printf("[%d] %s\n", i + 1, H.entries[i].url);
+        printf("[%d] %s (%s)\n", i + 1, H.entries[i].url, H.entries[i].lastAccessTime);
     }
 }
