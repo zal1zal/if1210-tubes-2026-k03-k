@@ -62,10 +62,10 @@ int searchDatabase(WebDatabase W, char *url) {
     return -1;
 }
 
-void openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url) {
+boolean openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url) {
     if (!isValidURL(url)) {
         printf(RED "URL tidak valid!\n" RESET);
-        return;
+        return false;
     }
 
     char *cachedContent = findCache(C, url);
@@ -87,7 +87,7 @@ void openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url) {
             addCache(C, W.data[dbIdx].url, W.data[dbIdx].content);
         } else {
             printf(RED "404 Not Found! Halaman tidak ditemukan.\n" RESET);
-            return;
+            return false;
         }
     }
 
@@ -107,4 +107,6 @@ void openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url) {
         displayPageList(&links);
         freePageList(&links);
     }
+
+    return true;
 }

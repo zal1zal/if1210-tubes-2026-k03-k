@@ -24,6 +24,6 @@ void displayPageList(PageList *PL);
 void freePageList(PageList *PL);
 
 int searchDatabase(WebDatabase W, char *url);
-void openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url);
+boolean openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url);
 
 #endif

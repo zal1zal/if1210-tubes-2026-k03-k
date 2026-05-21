@@ -43,13 +43,14 @@ void helpMenu() {
     printf(GREEN "17. add_page <url>" RESET "       : Menambahkan halaman web baru ke sistem.\n");
     printf(GREEN "18. edit_page <url>" RESET "      : Mengedit halaman web di sistem.\n");
     printf(GREEN "19. delete_page <url>" RESET "    : Menghapus halaman web dari sistem.\n");
-    printf(GREEN "20. help" RESET "                 : Menampilkan panduan fitur GNOME BROWSER.\n");
-    printf(GREEN "21. exit" RESET "                 : Keluar dari program.\n");
+    printf(GREEN "20. history" RESET "              : Menampilkan global history seluruh tab.\n");
+    printf(GREEN "21. help" RESET "                 : Menampilkan panduan fitur GNOME BROWSER.\n");
+    printf(GREEN "22. exit" RESET "                 : Keluar dari program.\n");
     printf(CYAN "=================================================================================\n\n" RESET);
     printf(BLUE "Silahkan masukkan command yang kamu inginkan\n" RESET);
 }
 
-void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm) {
+void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm, GlobalHistory *GH) {
     char command[150];
 
     while (true) {
@@ -68,22 +69,22 @@ void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *P
         }
         else if (strncmp(command, "open ", 5) == 0) {
             char *url = command + 5;
-            historyOpen(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, url, *DB, C, G);
+            historyOpen(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, url, *DB, C, G, GH);
         }
         else if (strcmp(command, "view_tab_history") == 0) {
             viewTabHistory(currTab->backStack, currTab->forwardStack, currTab->currentURL);
         }
         else if (strcmp(command, "back") == 0) {
-            historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, "");
+            historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, GH, "");
         }
         else if (strncmp(command, "back ", 5) == 0) {
-            historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, command + 5);
+            historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, GH, command + 5);
         }
         else if (strcmp(command, "forward") == 0) {
-            historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, "");
+            historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, GH, "");
         }
         else if (strncmp(command, "forward ", 8) == 0) {
-            historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, command + 8);
+            historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, GH, command + 8);
         }
         else if (strcmp(command, "checktab") == 0) {
             checktab(tm);
@@ -101,7 +102,7 @@ void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *P
             prevtab(tm);
         }
         else if (strncmp(command, "openlinked ", 11) == 0) { 
-            openLinkedPage(DB, C, G, command + 11);
+            openLinkedPage(DB, C, G, GH, command + 11);
         }
         else if (strncmp(command, "download ", 9) == 0) {
             char *url = command + 9;
@@ -121,6 +122,9 @@ void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *P
         else if (strncmp(command, "delete_page ", 12) == 0) {
             char *url = command + 12;
             deletePage(DB, G, C, url);
+        }
+        else if (strcmp(command, "history") == 0) {
+            displayGlobalHistory(*GH);
         }
         else if (strcmp(command, "help") == 0) {
             helpMenu();

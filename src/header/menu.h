@@ -12,12 +12,13 @@
 #include "../header/back-forward.h"
 #include "../header/discovery.h"
 #include "../header/search.h"
+#include "../header/global-history.h"
 
 void welcomeInterface();
 
 void helpMenu();
 
-void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm);
+void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm, GlobalHistory *GH);
 
 
 

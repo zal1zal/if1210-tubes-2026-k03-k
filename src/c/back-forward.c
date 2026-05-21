@@ -31,9 +31,12 @@ void pop(HistoryStack *S, char *result) {
     }
 }
 
-void historyOpen(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, char *newURL, WebDatabase W, CacheMap *C, WebGraph *G) {
+void historyOpen(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, char *newURL, WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H) {
     if (!isValidURL(newURL)) {
         printf(RED "URL tidak valid!\n" RESET);
+        return;
+    }
+    if (!openPage(W, C, G, newURL)) {
         return;
     }
     if (strlen(currentURL) > 0) {
@@ -41,7 +44,7 @@ void historyOpen(HistoryStack *backStack, HistoryStack *forwardStack, char *curr
     }
     initStack(forwardStack);
     strcpy(currentURL, newURL);
-    openPage(W, C, G, newURL);
+    recordGlobalHistory(H, newURL);
 }
 
 void viewTabHistory(HistoryStack backStack, HistoryStack forwardStack, char *currentURL) {
@@ -61,7 +64,7 @@ void viewTabHistory(HistoryStack backStack, HistoryStack forwardStack, char *cur
     }
 }
 
-void historyBack(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G, char *steps_str) {
+void historyBack(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *steps_str) {
     int steps = 1;
     if (strlen(steps_str) > 0) {
         boolean valid = true;
@@ -107,10 +110,12 @@ void historyBack(HistoryStack *backStack, HistoryStack *forwardStack, char *curr
     } else {
         printf("BACK: KEMBALI KE HALAMAN %s\n", currentURL);
     }
-    openPage(W, C, G, currentURL);
+    if (openPage(W, C, G, currentURL)) {
+        recordGlobalHistory(H, currentURL);
+    }
 }
 
-void historyForward(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G, char *steps_str) {
+void historyForward(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *steps_str) {
     int steps = 1;
     if (strlen(steps_str) > 0) {
         boolean valid = true;
@@ -156,5 +161,7 @@ void historyForward(HistoryStack *backStack, HistoryStack *forwardStack, char *c
     } else {
         printf("FORWARD: KEMBALI KE HALAMAN %s\n", currentURL);
     }
-    openPage(W, C, G, currentURL);
+    if (openPage(W, C, G, currentURL)) {
+        recordGlobalHistory(H, currentURL);
+    }
 }

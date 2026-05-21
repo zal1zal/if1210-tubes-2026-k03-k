@@ -38,7 +38,7 @@ int getLinkedId(WebGraph G, int currentId, int sequenceNum) {
     return -1;
 }
 
-void openLinkedPage(WebDatabase *DB, CacheMap *C, WebGraph *G, char *str) {
+void openLinkedPage(WebDatabase *DB, CacheMap *C, WebGraph *G, GlobalHistory *H, char *str) {
     if (G->activeNodeId == -1) {
         printf(RED "ERROR: COMMAND HANYA DAPAT DIGUNAKAN SAAT HALAMAN WEB TERBUKA!\n" RESET);
         return;
@@ -70,7 +70,9 @@ void openLinkedPage(WebDatabase *DB, CacheMap *C, WebGraph *G, char *str) {
 
     if (targetId != -1) {
         char *targetUrl = G->nodes[targetId - 1].url;       
-        openPage(*DB, C, G, targetUrl); 
+        if (openPage(*DB, C, G, targetUrl)) {
+            recordGlobalHistory(H, targetUrl);
+        }
     }
     else {
         printf(RED "ERROR: HALAMAN TIDAK MEMILIKI TAUTAN TERSEBUT!\n" RESET);
