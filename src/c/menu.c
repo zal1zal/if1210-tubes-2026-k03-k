@@ -24,34 +24,40 @@ void helpMenu() {
     printf("\n");
     printf(CYAN "=================================== " RESET "HELP MENU" CYAN " ===================================\n" RESET);
     printf(YELLOW "Halo, kamu memanggil command help. Kamu pasti sedang kebingungan. \nBerikut adalah fitur yang bisa kamu gunakan di GNOME BROWSER:\n" RESET);
-    printf(GREEN "1.  discover" RESET "             : Menampilkan daftar URL rekomendasi.\n");
-    printf(GREEN "2.  search <query>" RESET "       : Mencari halaman web berdasarkan query.\n");
-    printf(GREEN "3.  open <url>" RESET "           : Membuka halaman web dengan URL tertentu.\n");
-    printf(GREEN "4.  view_tab_history" RESET "     : Menampilkan riwayat halaman pada tab saat ini.\n");
-    printf(GREEN "5.  back" RESET "                 : Kembali ke halaman sebelumnya.\n");
-    printf(GREEN "6.  back <steps>" RESET "         : Kembali ke halaman sebelumnya sebanyak 'steps'.\n");
-    printf(GREEN "7.  forward" RESET "              : Maju ke halaman berikutnya.\n");
-    printf(GREEN "8.  forward <steps>" RESET "      : Maju ke halaman berikutnya sebanyak 'steps'.\n");
-    printf(GREEN "9.  checktab" RESET "             : Mengecek status dan daftar semua tab.\n");
-    printf(GREEN "10. newtab" RESET "               : Membuka tab baru.\n");
-    printf(GREEN "11. closetab" RESET "             : Menutup tab saat ini.\n");
-    printf(GREEN "12. nexttab" RESET "              : Berpindah ke tab berikutnya.\n");
-    printf(GREEN "13. prevtab" RESET "              : Berpindah ke tab sebelumnya.\n");
-    printf(GREEN "14. openlinked <node>" RESET "    : Membuka link dari halaman web saat ini.\n");
-    printf(GREEN "15. download <url>" RESET "       : Mengunduh file/halaman berdasarkan URL.\n");
-    printf(GREEN "16. tick" RESET "                 : Memajukan proses unduhan 1 detik/langkah.\n");
-    printf(GREEN "17. add_page <url>" RESET "       : Menambahkan halaman web baru ke sistem.\n");
-    printf(GREEN "18. edit_page <url>" RESET "      : Mengedit halaman web di sistem.\n");
-    printf(GREEN "19. delete_page <url>" RESET "    : Menghapus halaman web dari sistem.\n");
-    printf(GREEN "20. history" RESET "              : Menampilkan global history seluruh tab.\n");
-    printf(GREEN "21. help" RESET "                 : Menampilkan panduan fitur GNOME BROWSER.\n");
-    printf(GREEN "22. exit" RESET "                 : Keluar dari program.\n");
+    printf(GREEN "1.  discover" RESET "                   : Menampilkan daftar URL rekomendasi.\n");
+    printf(GREEN "2.  search <query>" RESET "             : Mencari halaman web berdasarkan query.\n");
+    printf(GREEN "3.  open <url>" RESET "                 : Membuka halaman web dengan URL tertentu.\n");
+    printf(GREEN "4.  view_tab_history" RESET "           : Menampilkan riwayat halaman pada tab saat ini.\n");
+    printf(GREEN "5.  back" RESET "                       : Kembali ke halaman sebelumnya.\n");
+    printf(GREEN "6.  back <steps>" RESET "               : Kembali ke halaman sebelumnya sebanyak 'steps'.\n");
+    printf(GREEN "7.  forward" RESET "                    : Maju ke halaman berikutnya.\n");
+    printf(GREEN "8.  forward <steps>" RESET "            : Maju ke halaman berikutnya sebanyak 'steps'.\n");
+    printf(GREEN "9.  checktab" RESET "                   : Mengecek status dan daftar semua tab.\n");
+    printf(GREEN "10. newtab" RESET "                     : Membuka tab baru.\n");
+    printf(GREEN "11. closetab" RESET "                   : Menutup tab saat ini.\n");
+    printf(GREEN "12. nexttab" RESET "                    : Berpindah ke tab berikutnya.\n");
+    printf(GREEN "13. prevtab" RESET "                    : Berpindah ke tab sebelumnya.\n");
+    printf(GREEN "14. openlinked <node>" RESET "          : Membuka link dari halaman web saat ini.\n");
+    printf(GREEN "15. download <url>" RESET "             : Mengunduh file/halaman berdasarkan URL.\n");
+    printf(GREEN "16. tick" RESET "                       : Memajukan proses unduhan 1 detik/langkah.\n");
+    printf(GREEN "17. add_page <url>" RESET "             : Menambahkan halaman web baru ke sistem.\n");
+    printf(GREEN "18. edit_page <url>" RESET "            : Mengedit halaman web di sistem.\n");
+    printf(GREEN "19. delete_page <url>" RESET "          : Menghapus halaman web dari sistem.\n");
+    printf(GREEN "20. history" RESET "                    : Menampilkan global history seluruh tab.\n");
+    printf(GREEN "21. add_bookmark <alias> <url>" RESET " : Menambahkan bookmark.\n");
+    printf(GREEN "22. view_bookmark" RESET "              : Menampilkan seluruh bookmark.\n");
+    printf(GREEN "23. delete_bookmark <alias>" RESET "    : Menghapus bookmark.\n");
+    printf(GREEN "24. open_bookmark <alias>" RESET "      : Membuka halaman dari bookmark.\n");
+    printf(GREEN "25. help" RESET "                       : Menampilkan panduan fitur GNOME BROWSER.\n");
+    printf(GREEN "26. exit" RESET "                       : Keluar dari program.\n");
     printf(CYAN "=================================================================================\n\n" RESET);
     printf(BLUE "Silahkan masukkan command yang kamu inginkan\n" RESET);
 }
 
-void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm, GlobalHistory *GH) {
+void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm, GlobalHistory *GH, BookmarkManager *BM) {
     char command[150];
+    char alias[BOOKMARK_ALIAS_MAX];
+    char url[MAX_URL];
 
     while (true) {
         printf(LGREEN ">>> " RESET);
@@ -125,6 +131,36 @@ void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *P
         }
         else if (strcmp(command, "history") == 0) {
             displayGlobalHistory(*GH);
+        }
+        else if (strncmp(command, "add_bookmark ", 13) == 0) {
+            char extra[2];
+            int parsed = sscanf(command + 13, "%49s %99s %1s", alias, url, extra);
+            if (parsed != 2) {
+                printf(RED "ERROR: Format command tidak valid! Gunakan add_bookmark <alias> <url>\n" RESET);
+            } else {
+                addBookmark(BM, DB, alias, url);
+            }
+        }
+        else if (strcmp(command, "view_bookmark") == 0) {
+            viewBookmark(*BM);
+        }
+        else if (strncmp(command, "delete_bookmark ", 16) == 0) {
+            char extra[2];
+            int parsed = sscanf(command + 16, "%49s %1s", alias, extra);
+            if (parsed != 1) {
+                printf(RED "ERROR: Format command tidak valid! Gunakan delete_bookmark <alias>\n" RESET);
+            } else {
+                deleteBookmark(BM, alias);
+            }
+        }
+        else if (strncmp(command, "open_bookmark ", 14) == 0) {
+            char extra[2];
+            int parsed = sscanf(command + 14, "%49s %1s", alias, extra);
+            if (parsed != 1) {
+                printf(RED "ERROR: Format command tidak valid! Gunakan open_bookmark <alias>\n" RESET);
+            } else if (getBookmarkUrl(BM, alias, url)) {
+                historyOpen(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, url, *DB, C, G, GH);
+            }
         }
         else if (strcmp(command, "help") == 0) {
             helpMenu();

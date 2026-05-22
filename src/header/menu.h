@@ -13,12 +13,13 @@
 #include "../header/discovery.h"
 #include "../header/search.h"
 #include "../header/global-history.h"
+#include "../header/bookmark.h"
 
 void welcomeInterface();
 
 void helpMenu();
 
-void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm, GlobalHistory *GH);
+void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm, GlobalHistory *GH, BookmarkManager *BM);
 
 
 
