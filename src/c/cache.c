@@ -4,20 +4,23 @@
 
 #include "../header/cache.h"
 
-int hashUrl(const char *url) {
+int hashUrl(char *url) {
     int sum = 0;
-    while (*url) sum += (unsigned char)(*url++);
-    return sum % CACHE_BUCKETS;
+    while (*url) {
+        sum += (*url);
+        url++;
+    }
+    return sum % CACHE_MAX_AMOUNT;
 }
 
 void createCache(CacheMap *C) {
     C->size = 0;
-    for (int i = 0; i < CACHE_BUCKETS; i++) C->buckets[i] = NULL;
+    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) C->amounts[i] = NULL;
 }
 
 char* findCache(CacheMap *C, char *url) {
-    int bucket = hashUrl(url);
-    CacheNode *curr = C->buckets[bucket];
+    int amount = hashUrl(url);
+    CacheNode *curr = C->amounts[amount];
     while (curr) {
         if (strcmp(curr->url, url) == 0) return curr->content;
         curr = curr->next;
@@ -26,9 +29,9 @@ char* findCache(CacheMap *C, char *url) {
 }
 
 void addCache(CacheMap *C, char *url, char *content) {
-    int bucket = hashUrl(url);
+    int amount = hashUrl(url);
 
-    CacheNode *curr = C->buckets[bucket];
+    CacheNode *curr = C->amounts[amount];
     while (curr) {
         if (strcmp(curr->url, url) == 0) {
             strncpy(curr->content, content, MAX_CONTENT - 1);
@@ -39,10 +42,10 @@ void addCache(CacheMap *C, char *url, char *content) {
     }
 
     if (C->size >= CACHE_MAX_AMOUNT) {
-        for (int i = 0; i < CACHE_BUCKETS; i++) {
-            if (C->buckets[i]) {
-                CacheNode *evict = C->buckets[i];
-                C->buckets[i] = evict->next;
+        for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
+            if (C->amounts[i]) {
+                CacheNode *evict = C->amounts[i];
+                C->amounts[i] = evict->next;
                 free(evict);
                 C->size--;
                 break;
@@ -56,20 +59,20 @@ void addCache(CacheMap *C, char *url, char *content) {
     newNode->url[MAX_URL - 1] = '\0';
     strncpy(newNode->content, content, MAX_CONTENT - 1);
     newNode->content[MAX_CONTENT - 1] = '\0';
-    newNode->next = C->buckets[bucket];
-    C->buckets[bucket] = newNode;
+    newNode->next = C->amounts[amount];
+    C->amounts[amount] = newNode;
     C->size++;
 }
 
 void deleteCache(CacheMap *C, char *url) {
-    int bucket = hashUrl(url);
-    CacheNode *curr = C->buckets[bucket];
+    int amount = hashUrl(url);
+    CacheNode *curr = C->amounts[amount];
     CacheNode *prev = NULL;
 
     while (curr) {
         if (strcmp(curr->url, url) == 0) {
             if (prev) prev->next = curr->next;
-            else C->buckets[bucket] = curr->next;
+            else C->amounts[amount] = curr->next;
             free(curr);
             C->size--;
             printf(GREEN "[Status: Cache-Hit] URL ditemukan di cache dan telah dibersihkan.\n" RESET);

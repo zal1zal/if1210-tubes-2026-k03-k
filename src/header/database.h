@@ -19,7 +19,16 @@ typedef struct {
     int nEff;                    
 } WebDatabase;
 
+/*
+I.S. : W sembarang
+F.S. : W terisi oleh data dummy website bawaan program
+*/
 void setupDummyWebsites(WebDatabase *W);
+
+/*
+I.S. : url terdefinisi
+F.S. : Mengembalikan true jika format url valid, false sebaliknya
+*/
 boolean isValidURL(char *url);
 
 #endif

@@ -32,7 +32,7 @@ void addPage(WebDatabase *DB, WebGraph *G, PageManager *PM, char *url) {
         return;
     }
     if (DB->nEff >= MAX_WEB_PAGES) {
-        printf("Database penuh!\n");
+        printf(RED "Database penuh!\n" RESET);
         return;
     }
     if (findPageIdx(DB, url) != -1) {
@@ -45,7 +45,7 @@ void addPage(WebDatabase *DB, WebGraph *G, PageManager *PM, char *url) {
     strncpy(PM->tempPage.url, url, MAX_URL - 1);
     PM->tempPage.content[0] = '\0';
 
-    printf("Masukkan konten (akhiri dengan kata '.' saja):\n");
+    printf(BLUE "Masukkan konten (akhiri dengan kata '.' saja):\n" RESET);
     while (scanf("%s", PM->tempWord) && strcmp(PM->tempWord, ".") != 0) {
         if (strlen(PM->tempPage.content) + strlen(PM->tempWord) + 2 < MAX_CONTENT) {
             strcat(PM->tempPage.content, PM->tempWord);
@@ -59,7 +59,7 @@ void addPage(WebDatabase *DB, WebGraph *G, PageManager *PM, char *url) {
     G->nodes[newId - 1] = PM->tempPage;
     G->nodeCount++;
 
-    printf("Masukkan linked pages (Ketik 'DONE' atau 'SKIP'):\n");
+    printf(BLUE "Masukkan linked pages (Ketik 'DONE' atau 'SKIP'):\n" RESET);
     while (scanf("%s", PM->targetUrl) && strcmp(PM->targetUrl, "DONE") != 0) {
         if (strcmp(PM->targetUrl, "SKIP") == 0) break;
 
@@ -75,7 +75,7 @@ void addPage(WebDatabase *DB, WebGraph *G, PageManager *PM, char *url) {
             linkedId = DB->data[tIdx].id;
         } else {
             if (DB->nEff >= MAX_WEB_PAGES) {
-                printf("Database penuh! Gagal menambah '%s'.\n", PM->targetUrl);
+                printf(RED "Database penuh! Gagal menambah '%s'.\n" RESET, PM->targetUrl);
                 continue;
             }
             

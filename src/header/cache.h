@@ -8,7 +8,6 @@
 #include "../header/warna.h"
 
 #define CACHE_MAX_AMOUNT 10
-#define CACHE_BUCKETS 13
 
 typedef struct CacheNode {
     char url[MAX_URL];
@@ -17,14 +16,38 @@ typedef struct CacheNode {
 } CacheNode;
 
 typedef struct {
-    CacheNode *buckets[CACHE_BUCKETS];
+    CacheNode *amounts[CACHE_MAX_AMOUNT];
     int size;
 } CacheMap;
 
-int hashUrl(const char *url);
+/*
+I.S. : url terdefinisi
+F.S. : Mengembalikan indeks hash untuk url tersebut
+*/
+int hashUrl(char *url);
+
+/*
+I.S. : C sembarang
+F.S. : C terinisialisasi sebagai CacheMap kosong dengan size = 0
+*/
 void createCache(CacheMap *C);
+
+/*
+I.S. : C terdefinisi, url terdefinisi
+F.S. : Mengembalikan pointer ke konten cache jika ditemukan, NULL jika tidak ada
+*/
 char* findCache(CacheMap *C, char *url);
+
+/*
+I.S. : C, url, dan content terdefinisi
+F.S. : Menambahkan cache baru ke dalam C, menghapus cache terlama jika kapasitas penuh
+*/
 void addCache(CacheMap *C, char *url, char *content);
-void deleteCache(CacheMap *C, char *url);
+
+/*
+I.S. : C terdefinisi, url terdefinisi
+F.S. : Menghapus cache dengan url tertentu dari C jika ditemukan
+*/
+void  deleteCache(CacheMap *C, char *url);
 
 #endif

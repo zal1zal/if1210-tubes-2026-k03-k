@@ -17,7 +17,7 @@ void welcomeInterface(){
     printf(CYAN  "                                      | '_ \\| '__/ _ \\ \\ /\\ / / __|/ _ \\ '__|\n");
     printf(CYAN  "                                      | |_) | | | (_) \\ V  V /\\__ \\  __/ |   \n");
     printf(CYAN  "                                      |_.__/|_|  \\___/ \\_/\\_/ |___/\\___|_|   \n\n" RESET);
-    printf(BLUE "Silahkan masukkan command, ketik "RESET""RED"'help'"RESET""BLUE" untuk bantuan.\n" RESET);
+    homePage();
 }
 
 void helpMenu() {
@@ -44,13 +44,15 @@ void helpMenu() {
     printf(GREEN "18. edit_page <url>" RESET "      : Mengedit halaman web di sistem.\n");
     printf(GREEN "19. delete_page <url>" RESET "    : Menghapus halaman web dari sistem.\n");
     printf(GREEN "20. help" RESET "                 : Menampilkan panduan fitur GNOME BROWSER.\n");
-    printf(GREEN "21. exit" RESET "                 : Keluar dari program.\n");
+    printf(GREEN "21. home" RESET "                 : Menampilkan layar utama GNOME BROWSER.\n");
+    printf(GREEN "22. exit" RESET "                 : Keluar dari program.\n");
     printf(CYAN "=================================================================================\n\n" RESET);
     printf(BLUE "Silahkan masukkan command yang kamu inginkan\n" RESET);
 }
 
 void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm) {
     char command[150];
+    boolean inPageView = false;
 
     while (true) {
         printf(LGREEN ">>> " RESET);
@@ -58,6 +60,32 @@ void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *P
         command[strcspn(command, "\n")] = 0;
 
         Tab *currTab = &tm->tabs[tm->activeIdx];
+
+        if (inPageView) {
+            if (strcmp(command, "home") == 0) {
+                homePage();
+                inPageView = false;
+            }
+            else if (strcmp(command, "back") == 0) {
+                historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, "");
+            }
+            else if (strncmp(command, "back ", 5) == 0) {
+                historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, command + 5);
+            }
+            else if (strcmp(command, "forward") == 0) {
+                historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, "");
+            }
+            else if (strncmp(command, "forward ", 8) == 0) {
+                historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, command + 8);
+            }
+            else if (strncmp(command, "openlinked ", 11) == 0) { 
+                openLinkedPage(DB, C, G, command + 11);
+            }
+            else {
+                printf(RED "Command tidak dapat digunakan saat membuka halaman! Gunakan 'home', 'back', 'forward', atau 'openlinked <x>'.\n\n" RESET);
+            }
+            continue;
+        }
 
         if (strcmp(command, "discover") == 0) {
             discover(*DB, L);
@@ -68,23 +96,15 @@ void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *P
         }
         else if (strncmp(command, "open ", 5) == 0) {
             char *url = command + 5;
+            if (isValidURL(url)) {
+                inPageView = true;
+            }
             historyOpen(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, url, *DB, C, G);
         }
         else if (strcmp(command, "view_tab_history") == 0) {
             viewTabHistory(currTab->backStack, currTab->forwardStack, currTab->currentURL);
         }
-        else if (strcmp(command, "back") == 0) {
-            historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, "");
-        }
-        else if (strncmp(command, "back ", 5) == 0) {
-            historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, command + 5);
-        }
-        else if (strcmp(command, "forward") == 0) {
-            historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, "");
-        }
-        else if (strncmp(command, "forward ", 8) == 0) {
-            historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, command + 8);
-        }
+
         else if (strcmp(command, "checktab") == 0) {
             checktab(tm);
         } 
@@ -100,9 +120,7 @@ void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *P
         else if (strcmp(command, "prevtab") == 0) {
             prevtab(tm);
         }
-        else if (strncmp(command, "openlinked ", 11) == 0) { 
-            openLinkedPage(DB, C, G, command + 11);
-        }
+
         else if (strncmp(command, "download ", 9) == 0) {
             char *url = command + 9;
             command_download(url, myQueue);
@@ -125,9 +143,17 @@ void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *P
         else if (strcmp(command, "help") == 0) {
             helpMenu();
         }
+        else if (strcmp(command, "home") == 0) {
+            printf(RED "Anda sudah berada di menu utama.\n\n" RESET);
+        }
         else if (strcmp(command, "exit") == 0) {
             exitProgram();
             break;
+        }
+        else if (strcmp(command, "back") == 0 || strncmp(command, "back ", 5) == 0 ||
+                 strcmp(command, "forward") == 0 || strncmp(command, "forward ", 8) == 0 ||
+                 strncmp(command, "openlinked ", 11) == 0) {
+            printf(RED "Command ini hanya dapat digunakan saat membuka halaman web!\n\n" RESET);
         }
         else {
             printf(RED "Command tidak dikenali! Ketik 'help' untuk melihat daftar command.\n\n" RESET);

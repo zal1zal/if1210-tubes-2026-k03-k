@@ -108,3 +108,10 @@ void openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url) {
         freePageList(&links);
     }
 }
+
+void homePage(){
+    printf(GREEN "--------------------------------------------------\n" RESET);
+    printf(GREEN "Selamat Datang di GNOME BROWSER\n" RESET);
+    printf(GREEN "--------------------------------------------------\n" RESET);
+    printf(BLUE "Silahkan masukkan command, ketik "RESET""YELLOW"'help'"RESET""BLUE" untuk bantuan.\n" RESET);
+}

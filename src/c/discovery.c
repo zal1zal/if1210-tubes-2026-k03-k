@@ -3,6 +3,28 @@
 
 #include "../header/discovery.h"
 
+void CreateSetEmpty(DiscoverSet *S) {
+    S->count = 0;
+}
+
+boolean IsSetFull(DiscoverSet S) {
+    return S.count >= MAX_WEB_PAGES;
+}
+
+boolean IsMember(DiscoverSet S, int el) {
+    for (int i = 0; i < S.count; i++) {
+        if (S.elements[i] == el) return true;
+    }
+    return false;
+}
+
+void AddSet(DiscoverSet *S, int el) {
+    if (!IsMember(*S, el) && !IsSetFull(*S)) {
+        S->elements[S->count] = el;
+        S->count++;
+    }
+}
+
 void initLCG(LCG *L) {
     L->a = 5;
     L->c = 3;
@@ -15,41 +37,25 @@ int randomLCG(LCG *L) {
     return L->x;
 }
 
-boolean isChosen(int DaftarTerpilih[], int n, int id) {
-    for (int i = 0; i < n; i++) {
-        if (DaftarTerpilih[i] == id) {
-            return true;
-        }
-    }
-    return false;
-}
-
 void discover(WebDatabase W, LCG *L) {
-    int target;
-    int DaftarTerpilih[5];
-    int count = 0;
-    
     if (W.nEff == 0) {
         printf(RED "Database kosong\n" RESET);
         return;
     }
 
-    if (W.nEff < 5) {
-        target = W.nEff;
-    } else {
-        target = 5;
-    }
+    int target = (W.nEff < 5) ? W.nEff : 5;
+
+    DiscoverSet terpilih;
+    CreateSetEmpty(&terpilih);
 
     printf(MAGENTA "Berikut adalah beberapa halaman yang mungkin menarik untukmu:\n" RESET);
-    while (count < target) {
+    while (terpilih.count < target) {
         int val = randomLCG(L);
-        if (val < 0) {
-            val = val * -1;
-        }
+        if (val < 0) val = -val;
         int i = val % W.nEff;
 
-        if (!isChosen(DaftarTerpilih, count, i)) {
-            DaftarTerpilih[count++] = i;
+        if (!IsMember(terpilih, i)) {
+            AddSet(&terpilih, i);
             printf(CYAN "- %s\n" RESET, W.data[i].url);
         }
     }

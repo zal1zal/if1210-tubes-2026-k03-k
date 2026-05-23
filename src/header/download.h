@@ -20,14 +20,52 @@ typedef struct {
     int tail;
 } DownloadQueue;
 
+/*
+I.S. : Q sembarang
+F.S. : Q terdefinisi sebagai Queue kosong dengan head = IDX_UNDEF dan tail = IDX_UNDEF
+*/
 void CreateQueueEmpty(DownloadQueue *Q);
+
+/*
+I.S. : Q terdefinisi
+F.S. : Mengembalikan true jika Q kosong, false sebaliknya
+*/
 boolean IsQueueEmpty(DownloadQueue Q);
+
+/*
+I.S. : Q terdefinisi
+F.S. : Mengembalikan true jika Q penuh, false sebaliknya
+*/
 boolean IsQueueFull(DownloadQueue Q);
+
+/*
+I.S. : Q terdefinisi
+F.S. : Mengembalikan jumlah elemen aktif di Q
+*/
 int QueueLength(DownloadQueue Q);
+
+/*
+I.S. : Q terdefinisi, url dan tick terdefinisi
+F.S. : Memasukkan unduhan baru (url, tick) ke ekor Q jika Q tidak penuh
+*/
 void enqueue(DownloadQueue *Q, char* url, int tick);
+
+/*
+I.S. : Q terdefinisi dan tidak kosong
+F.S. : Mengeluarkan unduhan terdepan dari Q dan menyimpannya di val
+*/
 void dequeue(DownloadQueue *Q, DownloadInfo *val);
 
+/*
+I.S. : Q terdefinisi, url terdefinisi
+F.S. : Menambahkan url ke dalam antrean download Q
+*/
 void command_download(char* url, DownloadQueue *Q);
+
+/*
+I.S. : Q terdefinisi
+F.S. : Mengurangi sisa tick unduhan terdepan, menyelesaikan unduhan jika tick mencapai 0
+*/
 void command_tick(DownloadQueue *Q);
 
 #endif

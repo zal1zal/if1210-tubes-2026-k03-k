@@ -13,12 +13,24 @@
 #include "../header/discovery.h"
 #include "../header/search.h"
 
+/*
+I.S. : Sembarang
+F.S. : Menampilkan logo sambutan GNOME BROWSER ke layar
+*/
 void welcomeInterface();
 
+/*
+I.S. : Sembarang
+F.S. : Menampilkan panduan bantuan (help menu) berupa perintah-perintah browser ke layar
+*/
 void helpMenu();
 
+/*
+I.S. : Seluruh struktur data utama terdefinisi
+F.S. : Menjalankan loop interaksi utama browser berdasarkan masukan perintah user
+*/
 void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm);
 
 
 
-#endif
+#endif
