@@ -12,6 +12,9 @@
 #include "../header/back-forward.h"
 #include "../header/discovery.h"
 #include "../header/search.h"
+#include "../header/global-history.h"
+#include "../header/bookmark.h"
+
 
 /*
 I.S. : Sembarang
@@ -29,8 +32,7 @@ void helpMenu();
 I.S. : Seluruh struktur data utama terdefinisi
 F.S. : Menjalankan loop interaksi utama browser berdasarkan masukan perintah user
 */
-void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm);
+void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm, GlobalHistory *GH, BookmarkManager *BM);
 
 
-
-#endif
+#endif

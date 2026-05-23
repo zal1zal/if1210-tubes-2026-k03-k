@@ -9,6 +9,8 @@ int main() {
     PageManager PM;
     DownloadQueue myQueue;
     tabManager tm;
+    GlobalHistory GH;
+    BookmarkManager BM;
     
     CreateQueueEmpty(&myQueue);
     initLCG(&L);
@@ -17,8 +19,10 @@ int main() {
     initTabs(&tm);
     createWebGraph(&G, DB);
     graphRelation(&G);
+    initGlobalHistory(&GH);
+    initBookmarkManager(&BM);
     welcomeInterface();
-    startMenu(&DB, &L, &C, &G, &PM, &myQueue, &tm);
+    startMenu(&DB, &L, &C, &G, &PM, &myQueue, &tm, &GH, &BM);
 
     return 0;
 }

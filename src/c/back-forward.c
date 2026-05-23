@@ -4,7 +4,7 @@
 #include "../header/back-forward.h"
 
 
-void historyOpen(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, char *newURL, WebDatabase W, CacheMap *C, WebGraph *G) {
+void historyOpen(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, char *newURL, WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H) {
     if (!isValidURL(newURL)) {
         printf(RED "URL tidak memenuhi aturan Regex!\n" RESET);
         return;
@@ -14,10 +14,10 @@ void historyOpen(HistoryStack *backStack, HistoryStack *forwardStack, char *curr
     }
     initStack(forwardStack);
     strcpy(currentURL, newURL);
-    openPage(W, C, G, newURL);
+    openPage(W, C, G, H, newURL);
 }
 
-void historyBack(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G, char *steps_str) {
+void historyBack(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *steps_str) {
     int steps = 1;
     if (strlen(steps_str) > 0) {
         boolean valid = true;
@@ -45,7 +45,7 @@ void historyBack(HistoryStack *backStack, HistoryStack *forwardStack, char *curr
         return;
     } else if (isEmpty(*backStack)) {
         printf(RED "ERROR: BACK TIDAK BISA DIGUNAKAN LAGI KARENA TIDAK ADA HALAMAN SEBELUMNYA!\n" RESET);
-        openPage(W, C, G, currentURL);
+        openPage(W, C, G, H, currentURL);
         return;
     }
 
@@ -63,10 +63,10 @@ void historyBack(HistoryStack *backStack, HistoryStack *forwardStack, char *curr
     } else {
         printf("BACK: KEMBALI KE HALAMAN %s\n", currentURL);
     }
-    openPage(W, C, G, currentURL);
+    openPage(W, C, G, H, currentURL);
 }
 
-void historyForward(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G, char *steps_str) {
+void historyForward(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *steps_str) {
     int steps = 1;
     if (strlen(steps_str) > 0) {
         boolean valid = true;
@@ -94,7 +94,7 @@ void historyForward(HistoryStack *backStack, HistoryStack *forwardStack, char *c
         return;
     } else if (isEmpty(*forwardStack)) {
         printf(RED "ERROR: FORWARD TIDAK BISA DIJALANKAN KARENA TIDAK ADA HALAMAN SELANJUTNYA!\n" RESET);
-        openPage(W, C, G, currentURL);
+        openPage(W, C, G, H, currentURL);
         return;
     }
 
@@ -112,5 +112,5 @@ void historyForward(HistoryStack *backStack, HistoryStack *forwardStack, char *c
     } else {
         printf("FORWARD: KEMBALI KE HALAMAN %s\n", currentURL);
     }
-    openPage(W, C, G, currentURL);
+    openPage(W, C, G, H, currentURL);
 }

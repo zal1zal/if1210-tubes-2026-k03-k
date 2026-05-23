@@ -6,6 +6,7 @@
 #include "../header/cache.h"
 #include "../header/tab-history.h"
 #include "../header/graph-database.h"
+#include "../header/global-history.h"
 #include "../header/warna.h"
 
 typedef struct PageNode {
@@ -52,7 +53,7 @@ int searchDatabase(WebDatabase W, char *url);
 I.S. : W, C, dan G terdefinisi, url terdefinisi
 F.S. : Menampilkan isi konten url, memuatnya dari cache (atau database jika belum di-cache)
 */
-void openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url);
+void openPage(WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *url);
 
 /*
 I.S. : Sembarang

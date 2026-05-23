@@ -61,7 +61,7 @@ int searchDatabase(WebDatabase W, char *url) {
     return -1;
 }
 
-void openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url) {
+void openPage(WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *url) {
     if (!isValidURL(url)) {
         printf(RED "URL tidak memenuhi aturan Regex!\n" RESET);
         return;
@@ -91,6 +91,10 @@ void openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url) {
     }
 
     if (dbIdx != -1) {
+        if (H != NULL) {
+            recordGlobalHistory(H, url);
+        }
+
         G->activeNodeId = W.data[dbIdx].id;
         PageList links;
         initPageList(&links);
