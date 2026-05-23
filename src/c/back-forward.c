@@ -2,38 +2,11 @@
 #include <string.h>
 #include <stdlib.h>
 #include "../header/back-forward.h"
-#include "../header/open-page.h"
 
-void initStack(HistoryStack *S) {
-    S->top = -1;
-}
-
-int isEmpty(HistoryStack S) {
-    return S.top == -1;
-}
-
-int isFull(HistoryStack S) {
-    return S.top == MAX_HISTORY - 1;
-}
-
-void push(HistoryStack *S, char *url) {
-    if (!isFull(*S)) {
-        S->top++;
-        strncpy(S->urls[S->top], url, 254);
-        S->urls[S->top][254] = '\0';
-    }
-}
-
-void pop(HistoryStack *S, char *result) {
-    if (!isEmpty(*S)) {
-        strcpy(result, S->urls[S->top]);
-        S->top--;
-    }
-}
 
 void historyOpen(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, char *newURL, WebDatabase W, CacheMap *C, WebGraph *G) {
     if (!isValidURL(newURL)) {
-        printf(RED "URL tidak valid!\n" RESET);
+        printf(RED "URL tidak memenuhi aturan Regex!\n" RESET);
         return;
     }
     if (strlen(currentURL) > 0) {
@@ -42,23 +15,6 @@ void historyOpen(HistoryStack *backStack, HistoryStack *forwardStack, char *curr
     initStack(forwardStack);
     strcpy(currentURL, newURL);
     openPage(W, C, G, newURL);
-}
-
-void viewTabHistory(HistoryStack backStack, HistoryStack forwardStack, char *currentURL) {
-    int idx = 0;
-    for (int i = 0; i <= backStack.top; i++) {
-        printf("[%d] %s\n", idx++, backStack.urls[i]);
-    }
-    
-    if (strlen(currentURL) > 0) {
-        printf("[%d] %s <- YOU ARE HERE\n", idx++, currentURL);
-    } else {
-        printf("[%d] Kosong <- YOU ARE HERE\n", idx++);
-    }
-    
-    for (int i = forwardStack.top; i >= 0; i--) {
-        printf("[%d] %s\n", idx++, forwardStack.urls[i]);
-    }
 }
 
 void historyBack(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G, char *steps_str) {

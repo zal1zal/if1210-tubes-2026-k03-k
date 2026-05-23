@@ -4,73 +4,92 @@
 
 #include "../header/cache.h"
 
-int hashUrl(char *url) {
+int hashUrl(char *key) {
     int sum = 0;
-    while (*url) {
-        sum += (*url);
-        url++;
+    while (*key) {
+        sum += (*key);
+        key++;
     }
     return sum % CACHE_MAX_AMOUNT;
 }
 
 void createCache(CacheMap *C) {
     C->size = 0;
+    C->nextInsertId = 0;
     for (int i = 0; i < CACHE_MAX_AMOUNT; i++) C->amounts[i] = NULL;
 }
 
-char* findCache(CacheMap *C, char *url) {
-    int amount = hashUrl(url);
+char* findCache(CacheMap *C, char *key) {
+    int amount = hashUrl(key);
     CacheNode *curr = C->amounts[amount];
     while (curr) {
-        if (strcmp(curr->url, url) == 0) return curr->content;
+        if (strcmp(curr->key, key) == 0) return curr->value;
         curr = curr->next;
     }
     return NULL;
 }
 
-void addCache(CacheMap *C, char *url, char *content) {
-    int amount = hashUrl(url);
+void addCache(CacheMap *C, char *key, char *value) {
+    int amount = hashUrl(key);
 
     CacheNode *curr = C->amounts[amount];
     while (curr) {
-        if (strcmp(curr->url, url) == 0) {
-            strncpy(curr->content, content, MAX_CONTENT - 1);
-            curr->content[MAX_CONTENT - 1] = '\0';
+        if (strcmp(curr->key, key) == 0) {
+            strncpy(curr->value, value, MAX_CONTENT - 1);
+            curr->value[MAX_CONTENT - 1] = '\0';
             return;
         }
         curr = curr->next;
     }
 
     if (C->size >= CACHE_MAX_AMOUNT) {
+        int minId = -1;
+        int minIdx = -1;
+        CacheNode *minPrev = NULL;
+        CacheNode *minNode = NULL;
+
         for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-            if (C->amounts[i]) {
-                CacheNode *evict = C->amounts[i];
-                C->amounts[i] = evict->next;
-                free(evict);
-                C->size--;
-                break;
+            CacheNode *curr = C->amounts[i];
+            CacheNode *prev = NULL;
+            while (curr) {
+                if (minId == -1 || curr->insertId < minId) {
+                    minId = curr->insertId;
+                    minIdx = i;
+                    minPrev = prev;
+                    minNode = curr;
+                }
+                prev = curr;
+                curr = curr->next;
             }
+        }
+
+        if (minNode) {
+            if (minPrev) minPrev->next = minNode->next;
+            else C->amounts[minIdx] = minNode->next;
+            free(minNode);
+            C->size--;
         }
     }
 
     CacheNode *newNode = (CacheNode*)malloc(sizeof(CacheNode));
     if (!newNode) return;
-    strncpy(newNode->url, url, MAX_URL - 1);
-    newNode->url[MAX_URL - 1] = '\0';
-    strncpy(newNode->content, content, MAX_CONTENT - 1);
-    newNode->content[MAX_CONTENT - 1] = '\0';
+    newNode->insertId = C->nextInsertId++;
+    strncpy(newNode->key, key, MAX_URL - 1);
+    newNode->key[MAX_URL - 1] = '\0';
+    strncpy(newNode->value, value, MAX_CONTENT - 1);
+    newNode->value[MAX_CONTENT - 1] = '\0';
     newNode->next = C->amounts[amount];
     C->amounts[amount] = newNode;
     C->size++;
 }
 
-void deleteCache(CacheMap *C, char *url) {
-    int amount = hashUrl(url);
+void deleteCache(CacheMap *C, char *key) {
+    int amount = hashUrl(key);
     CacheNode *curr = C->amounts[amount];
     CacheNode *prev = NULL;
 
     while (curr) {
-        if (strcmp(curr->url, url) == 0) {
+        if (strcmp(curr->key, key) == 0) {
             if (prev) prev->next = curr->next;
             else C->amounts[amount] = curr->next;
             free(curr);

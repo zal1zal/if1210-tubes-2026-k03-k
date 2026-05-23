@@ -4,10 +4,9 @@
 #include <stdlib.h>
 #include "../header/database.h"
 #include "../header/cache.h"
-#include "../header/back-forward.h"
-#include "../header/web-graph.h"
+#include "../header/tab-history.h"
+#include "../header/graph-database.h"
 #include "../header/warna.h"
-
 
 typedef struct PageNode {
     char url[MAX_URL];

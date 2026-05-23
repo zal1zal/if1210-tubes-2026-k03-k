@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include "../header/download.h"
-#include "../header/database.h"
+
 
 void CreateQueueEmpty(DownloadQueue *Q) {
     Q->head = IDX_UNDEF; Q->tail = IDX_UNDEF;
@@ -33,9 +33,13 @@ void dequeue(DownloadQueue *Q, DownloadInfo *val) {
     else Q->head = (Q->head + 1) % DOWNLOAD_MAX_AMOUNT;
 }
 
-void command_download(char* url, DownloadQueue *Q) {
+void command_download(char* url, DownloadQueue *Q, WebDatabase DB) {
     if (!isValidURL(url)) {
-        printf(RED "URL tidak sesuai dengan aturan regex!\n" RESET);
+        printf(RED "URL tidak memenuhi aturan Regex!\n" RESET);
+        return;
+    }
+    if (searchDatabase(DB, url) == -1) {
+        printf(RED "Download gagal, halaman tidak ditemukan.\n" RESET);
         return;
     }
     if (IsQueueFull(*Q)) {
@@ -50,7 +54,7 @@ void command_download(char* url, DownloadQueue *Q) {
 
     if (IsQueueEmpty(*Q)) {
         enqueue(Q, url, n);
-        printf("Download %s (%d ticks)\n", url, n);
+        printf(MAGENTA "Download %s (%d ticks)\n" RESET, url, n);
     } else {
         int pending = 0, i = Q->head;
         while (i != Q->tail) {
@@ -76,7 +80,7 @@ void command_tick(DownloadQueue *Q) {
     if (Q->buffer[Q->head].tick == 0) {
         DownloadInfo info;
         dequeue(Q, &info);
-        printf("%s selesai terdownload!\n", info.url);
+        printf(GREEN "%s selesai terdownload!\n" RESET, info.url);
         
         if (!IsQueueEmpty(*Q)) {
             printf(YELLOW "Lanjut downloading %s... (%d ticks tersisa)\n" RESET , 

@@ -10,6 +10,7 @@ typedef struct {
     char currentURL[255];
     HistoryStack backStack;    
     HistoryStack forwardStack; 
+    boolean isPageOpen;
 } Tab;
 
 typedef struct {
@@ -47,12 +48,12 @@ void closetab(tabManager *tabm);
 I.S. : tabm terdefinisi
 F.S. : Mengubah fokus ke tab berikutnya (di sebelah kanan) secara siklis
 */
-void nexttab(tabManager *tabm);
+void nexttab(tabManager *tabm, char *steps_str);
 
 /*
 I.S. : tabm terdefinisi
 F.S. : Mengubah fokus ke tab sebelumnya (di sebelah kiri) secara siklis
 */
-void prevtab(tabManager *tabm);
+void prevtab(tabManager *tabm, char *steps_str);
 
 #endif

@@ -33,7 +33,7 @@ make --version
 ### Build Program
 Untuk mengkompilasi program:
 ```bash
-make build
+make ./main
 ```
 atau cukup:
 ```bash
@@ -43,7 +43,7 @@ make
 ### Run Program
 Untuk build dan menjalankan program:
 ```bash
-make run
+./main
 ```
 
 ### Clean Build

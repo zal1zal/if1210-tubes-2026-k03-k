@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include "../header/menu.h"
 
-void welcomeInterface(){
+void welcomeInterface() {
     printf("\n");
     printf(GREEN "                                          __ _ _ __   ___  _ __ ___   ___ \n");
     printf(GREEN "                                         / _` | '_ \\ / _ \\| '_ ` _ \\ / _ \\\n");
@@ -14,7 +14,7 @@ void welcomeInterface(){
     printf(CYAN  "                                       _                                     \n");
     printf(CYAN  "                                      | |                                    \n");
     printf(CYAN  "                                      | |__  _ __ _____      _____  ___ _ __ \n");
-    printf(CYAN  "                                      | '_ \\| '__/ _ \\ \\ /\\ / / __|/ _ \\ '__|\n");
+    printf(CYAN  "                                      | '_ \\| '__/ _ \\ \\ /\\ / / __|/ _ \\ '__|  \n");
     printf(CYAN  "                                      | |_) | | | (_) \\ V  V /\\__ \\  __/ |   \n");
     printf(CYAN  "                                      |_.__/|_|  \\___/ \\_/\\_/ |___/\\___|_|   \n\n" RESET);
     homePage();
@@ -29,9 +29,9 @@ void helpMenu() {
     printf(GREEN "3.  open <url>" RESET "           : Membuka halaman web dengan URL tertentu.\n");
     printf(GREEN "4.  view_tab_history" RESET "     : Menampilkan riwayat halaman pada tab saat ini.\n");
     printf(GREEN "5.  back" RESET "                 : Kembali ke halaman sebelumnya.\n");
-    printf(GREEN "6.  back <steps>" RESET "         : Kembali ke halaman sebelumnya sebanyak 'steps'.\n");
+    printf(GREEN "6.  back <x>" RESET "             : Kembali ke halaman sebelumnya sebanyak 'x'.\n");
     printf(GREEN "7.  forward" RESET "              : Maju ke halaman berikutnya.\n");
-    printf(GREEN "8.  forward <steps>" RESET "      : Maju ke halaman berikutnya sebanyak 'steps'.\n");
+    printf(GREEN "8.  forward <x>" RESET "          : Maju ke halaman berikutnya sebanyak 'x'.\n");
     printf(GREEN "9.  checktab" RESET "             : Mengecek status dan daftar semua tab.\n");
     printf(GREEN "10. newtab" RESET "               : Membuka tab baru.\n");
     printf(GREEN "11. closetab" RESET "             : Menutup tab saat ini.\n");
@@ -52,7 +52,6 @@ void helpMenu() {
 
 void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm) {
     char command[150];
-    boolean inPageView = false;
 
     while (true) {
         printf(LGREEN ">>> " RESET);
@@ -61,27 +60,21 @@ void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *P
 
         Tab *currTab = &tm->tabs[tm->activeIdx];
 
-        if (inPageView) {
+        if (currTab->isPageOpen) {
             if (strcmp(command, "home") == 0) {
                 homePage();
-                inPageView = false;
-            }
-            else if (strcmp(command, "back") == 0) {
+                currTab->isPageOpen = false;
+            } else if (strcmp(command, "back") == 0) {
                 historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, "");
-            }
-            else if (strncmp(command, "back ", 5) == 0) {
+            } else if (strncmp(command, "back ", 5) == 0) {
                 historyBack(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, command + 5);
-            }
-            else if (strcmp(command, "forward") == 0) {
+            } else if (strcmp(command, "forward") == 0) {
                 historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, "");
-            }
-            else if (strncmp(command, "forward ", 8) == 0) {
+            } else if (strncmp(command, "forward ", 8) == 0) {
                 historyForward(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, *DB, C, G, command + 8);
-            }
-            else if (strncmp(command, "openlinked ", 11) == 0) { 
-                openLinkedPage(DB, C, G, command + 11);
-            }
-            else {
+            } else if (strncmp(command, "openlinked ", 11) == 0) {
+                openLinkedPage(DB, C, G, &(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, command + 11);
+            } else {
                 printf(RED "Command tidak dapat digunakan saat membuka halaman! Gunakan 'home', 'back', 'forward', atau 'openlinked <x>'.\n\n" RESET);
             }
             continue;
@@ -89,73 +82,56 @@ void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *P
 
         if (strcmp(command, "discover") == 0) {
             discover(*DB, L);
-        } 
-        else if (strncmp(command, "search ", 7) == 0) {
-            char *query = command + 7;
-            search(*DB, query);
-        }
-        else if (strncmp(command, "open ", 5) == 0) {
-            char *url = command + 5;
-            if (isValidURL(url)) {
-                inPageView = true;
-            }
-            historyOpen(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, url, *DB, C, G);
-        }
-        else if (strcmp(command, "view_tab_history") == 0) {
+        } else if (strncmp(command, "search ", 7) == 0) {
+            search(*DB, command + 7);
+        } else if (strncmp(command, "open ", 5) == 0) {
+            currTab->isPageOpen = true;
+            historyOpen(&(currTab->backStack), &(currTab->forwardStack), currTab->currentURL, command + 5, *DB, C, G);
+
+        } else if (strcmp(command, "view_tab_history") == 0) {
             viewTabHistory(currTab->backStack, currTab->forwardStack, currTab->currentURL);
-        }
 
-        else if (strcmp(command, "checktab") == 0) {
+        } else if (strcmp(command, "checktab") == 0) {
             checktab(tm);
-        } 
-        else if (strcmp(command, "newtab") == 0) {
+        } else if (strcmp(command, "newtab") == 0) {
             newtab(tm);
-        } 
-        else if (strcmp(command, "closetab") == 0) {
+        } else if (strcmp(command, "closetab") == 0) {
             closetab(tm);
-        } 
-        else if (strcmp(command, "nexttab") == 0) {
-            nexttab(tm);
-        } 
-        else if (strcmp(command, "prevtab") == 0) {
-            prevtab(tm);
-        }
+        } else if (strcmp(command, "nexttab") == 0) {
+            nexttab(tm, "");
+        } else if (strncmp(command, "nexttab ", 8) == 0) {
+            nexttab(tm, command + 8);
+        } else if (strcmp(command, "prevtab") == 0) {
+            prevtab(tm, "");
+        } else if (strncmp(command, "prevtab ", 8) == 0) {
+            prevtab(tm, command + 8);
 
-        else if (strncmp(command, "download ", 9) == 0) {
-            char *url = command + 9;
-            command_download(url, myQueue);
-        }
-        else if (strcmp(command, "tick") == 0) {
+        } else if (strncmp(command, "download ", 9) == 0) {
+            command_download(command + 9, myQueue, *DB);
+        } else if (strcmp(command, "tick") == 0) {
             command_tick(myQueue);
-        }
-        else if (strncmp(command, "add_page ", 9) == 0) {
-            char *url = command + 9;
-            addPage(DB, G, PM, url); 
-        }
-        else if (strncmp(command, "edit_page ", 10) == 0) {
-            char *url = command + 10;
-            editPage(DB, G, C, PM, url);
-        }
-        else if (strncmp(command, "delete_page ", 12) == 0) {
-            char *url = command + 12;
-            deletePage(DB, G, C, url);
-        }
-        else if (strcmp(command, "help") == 0) {
+
+        } else if (strncmp(command, "add_page ", 9) == 0) {
+            addPage(DB, G, PM, command + 9);
+        } else if (strncmp(command, "edit_page ", 10) == 0) {
+            editPage(DB, G, C, PM, command + 10);
+        } else if (strncmp(command, "delete_page ", 12) == 0) {
+            deletePage(DB, G, C, command + 12);
+
+        } else if (strcmp(command, "help") == 0) {
             helpMenu();
-        }
-        else if (strcmp(command, "home") == 0) {
+        } else if (strcmp(command, "home") == 0) {
             printf(RED "Anda sudah berada di menu utama.\n\n" RESET);
-        }
-        else if (strcmp(command, "exit") == 0) {
+        } else if (strcmp(command, "exit") == 0) {
             exitProgram();
             break;
-        }
-        else if (strcmp(command, "back") == 0 || strncmp(command, "back ", 5) == 0 ||
-                 strcmp(command, "forward") == 0 || strncmp(command, "forward ", 8) == 0 ||
-                 strncmp(command, "openlinked ", 11) == 0) {
+
+        } else if (strcmp(command, "back") == 0 || strncmp(command, "back ", 5) == 0 ||
+                   strcmp(command, "forward") == 0 || strncmp(command, "forward ", 8) == 0 ||
+                   strncmp(command, "openlinked ", 11) == 0) {
             printf(RED "Command ini hanya dapat digunakan saat membuka halaman web!\n\n" RESET);
-        }
-        else {
+
+        } else {
             printf(RED "Command tidak dikenali! Ketik 'help' untuk melihat daftar command.\n\n" RESET);
         }
     }

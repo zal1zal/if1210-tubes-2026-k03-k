@@ -4,7 +4,6 @@
 
 #include "../header/open-page.h"
 
-
 void initPageList(PageList *PL) {
     PL->head = NULL;
     PL->size = 0;
@@ -64,7 +63,7 @@ int searchDatabase(WebDatabase W, char *url) {
 
 void openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url) {
     if (!isValidURL(url)) {
-        printf(RED "URL tidak valid!\n" RESET);
+        printf(RED "URL tidak memenuhi aturan Regex!\n" RESET);
         return;
     }
 
@@ -93,16 +92,13 @@ void openPage(WebDatabase W, CacheMap *C, WebGraph *G, char *url) {
 
     if (dbIdx != -1) {
         G->activeNodeId = W.data[dbIdx].id;
-
         PageList links;
         initPageList(&links);
-
         for (int j = 0; j < MAX_WEB_PAGES; j++) {
             if (G->edges[W.data[dbIdx].id - 1][j] && strlen(G->nodes[j].url) > 0) {
                 appendPage(&links, G->nodes[j].url);
             }
         }
-
         printf(BLUE "Linked pages:\n" RESET);
         displayPageList(&links);
         freePageList(&links);

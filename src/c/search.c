@@ -66,16 +66,13 @@ void search(WebDatabase W, char *query) {
         printf(GRAY "Database kosong\n" RESET);
         return;
     }
-
     bubbleSortURL(&W);
-
     printf(GREEN "Search result(s) for \"%s\":\n" RESET, query);
 
     boolean found = false;
-
     int exactIdx = binarySearchURL(&W, query);
     if (exactIdx != -1) {
-        printf(CYAN "[Exact] %s\n" RESET, W.data[exactIdx].url);
+        printf(CYAN "- %s\n" RESET, W.data[exactIdx].url);
         found = true;
     }
 

@@ -1,8 +1,9 @@
 #ifndef WEBGRAPH_H
 #define WEBGRAPH_H
 
-#include "../header/graph-database.h"
 #include "../header/open-page.h"
+#include "../header/graph-database.h"
+#include "../header/back-forward.h"
 
 /*
 I.S. : G terdefinisi, currentId valid
@@ -18,8 +19,8 @@ int getLinkedId(WebGraph G, int currentId, int sequenceNum);
 
 /*
 I.S. : Seluruh database dan cache terdefinisi, str berisi input/pilihan link
-F.S. : Membuka halaman terhubung dari link yang dipilih dalam str jika valid
+F.S. : Membuka halaman terhubung dari link yang dipilih dalam str jika valid dan memperbarui riwayat navigasi tab
 */
-void openLinkedPage(WebDatabase *DB, CacheMap *C, WebGraph *G, char *str);
+void openLinkedPage(WebDatabase *DB, CacheMap *C, WebGraph *G, HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, char *str);
 
 #endif

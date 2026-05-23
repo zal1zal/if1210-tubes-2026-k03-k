@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "../header/web-graph.h"
+#include "../header/back-forward.h"
 
 
 void displayLinkedPages(WebGraph G, int currentId) {
@@ -38,7 +39,7 @@ int getLinkedId(WebGraph G, int currentId, int sequenceNum) {
     return -1;
 }
 
-void openLinkedPage(WebDatabase *DB, CacheMap *C, WebGraph *G, char *str) {
+void openLinkedPage(WebDatabase *DB, CacheMap *C, WebGraph *G, HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, char *str) {
     if (G->activeNodeId == -1) {
         printf(RED "ERROR: COMMAND HANYA DAPAT DIGUNAKAN SAAT HALAMAN WEB TERBUKA!\n" RESET);
         return;
@@ -70,7 +71,7 @@ void openLinkedPage(WebDatabase *DB, CacheMap *C, WebGraph *G, char *str) {
 
     if (targetId != -1) {
         char *targetUrl = G->nodes[targetId - 1].url;       
-        openPage(*DB, C, G, targetUrl); 
+        historyOpen(backStack, forwardStack, currentURL, targetUrl, *DB, C, G); 
     }
     else {
         printf(RED "ERROR: HALAMAN TIDAK MEMILIKI TAUTAN TERSEBUT!\n" RESET);

@@ -10,21 +10,23 @@
 #define CACHE_MAX_AMOUNT 10
 
 typedef struct CacheNode {
-    char url[MAX_URL];
-    char content[MAX_CONTENT];
+    char key[MAX_URL];
+    char value[MAX_CONTENT];
+    int insertId;
     struct CacheNode *next;
 } CacheNode;
 
 typedef struct {
     CacheNode *amounts[CACHE_MAX_AMOUNT];
     int size;
+    int nextInsertId;
 } CacheMap;
 
 /*
-I.S. : url terdefinisi
-F.S. : Mengembalikan indeks hash untuk url tersebut
+I.S. : key terdefinisi
+F.S. : Mengembalikan indeks hash untuk key tersebut
 */
-int hashUrl(char *url);
+int hashUrl(char *key);
 
 /*
 I.S. : C sembarang

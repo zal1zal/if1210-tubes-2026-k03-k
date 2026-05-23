@@ -4,6 +4,7 @@
 #include "../header/boolean.h"
 #include "../header/database.h"
 #include "../header/web-graph.h"
+#include "../header/open-page.h"
 #include "../header/warna.h"
 
 typedef struct {

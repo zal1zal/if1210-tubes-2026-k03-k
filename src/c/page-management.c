@@ -18,11 +18,26 @@ int getMaxId(WebDatabase *DB) {
 }
 
 void clearGraphEdges(WebGraph *G, int targetId) {
-    int idx = targetId - 1;
-    if (idx < 0 || idx >= MAX_WEB_PAGES) return;
+    int pageIndex = targetId - 1;
+    if (pageIndex < 0 || pageIndex >= MAX_WEB_PAGES) return;
     for (int i = 0; i < MAX_WEB_PAGES; i++) {
-        G->edges[idx][i] = false;
-        G->edges[i][idx] = false;
+        G->edges[pageIndex][i] = false;
+        G->edges[i][pageIndex] = false;
+    }
+}
+
+void readContentInput(char *content, PageManager *PM) {
+    while (true) {
+        printf(LGREEN ">>> " RESET);
+        if (fgets(PM->tempWord, MAX_CONTENT, stdin) == NULL) break;
+        PM->tempWord[strcspn(PM->tempWord, "\n")] = 0;
+        char *trimmedLine = PM->tempWord;
+        while (*trimmedLine == ' ') trimmedLine++;
+        if (strcmp(trimmedLine, ".") == 0) break;
+        if (strlen(content) + strlen(trimmedLine) + 2 < MAX_CONTENT) {
+            strcat(content, trimmedLine);
+            strcat(content, "\n");
+        }
     }
 }
 
@@ -36,63 +51,48 @@ void addPage(WebDatabase *DB, WebGraph *G, PageManager *PM, char *url) {
         return;
     }
     if (findPageIdx(DB, url) != -1) {
-        printf("URL '%s' sudah ada!\n", url);
+        printf("Sudah terdapat halaman dengan url %s. Gunakan url lain yang belum terdaftar!\n", url);
         return;
     }
 
-    int newId = getMaxId(DB) + 1;
-    PM->tempPage.id = newId;
+    int pageId = getMaxId(DB) + 1;
+    clearGraphEdges(G, pageId);
+    PM->tempPage.id = pageId;
     strncpy(PM->tempPage.url, url, MAX_URL - 1);
-    PM->tempPage.content[0] = '\0';
+    strcpy(PM->tempPage.content, "");
 
-    printf(BLUE "Masukkan konten (akhiri dengan kata '.' saja):\n" RESET);
-    while (scanf("%s", PM->tempWord) && strcmp(PM->tempWord, ".") != 0) {
-        if (strlen(PM->tempPage.content) + strlen(PM->tempWord) + 2 < MAX_CONTENT) {
-            strcat(PM->tempPage.content, PM->tempWord);
-            strcat(PM->tempPage.content, " ");
-        }
-    }
-    while (getchar() != '\n');
+    printf("Masukkan konten (Akhiri dengan titik '.' di baris baru):\n");
+    readContentInput(PM->tempPage.content, PM);
 
     DB->data[DB->nEff] = PM->tempPage;
     DB->nEff++;
-    G->nodes[newId - 1] = PM->tempPage;
+    G->nodes[pageId - 1] = PM->tempPage;
     G->nodeCount++;
 
-    printf(BLUE "Masukkan linked pages (Ketik 'DONE' atau 'SKIP'):\n" RESET);
-    while (scanf("%s", PM->targetUrl) && strcmp(PM->targetUrl, "DONE") != 0) {
-        if (strcmp(PM->targetUrl, "SKIP") == 0) break;
+    printf("Masukkan linked pages (Ketik 'DONE' jika sudah selesai):\n");
+    while (true) {
+        printf(LGREEN ">>> " RESET);
+        if (fgets(PM->targetUrl, MAX_URL, stdin) == NULL) break;
+        PM->targetUrl[strcspn(PM->targetUrl, "\n")] = 0;
+        char *targetUrl = PM->targetUrl;
+        while (*targetUrl == ' ') targetUrl++;
 
-        if (!isValidURL(PM->targetUrl)) {
+        if (strcmp(targetUrl, "DONE") == 0) break;
+        if (strlen(targetUrl) == 0) continue;
+
+        if (!isValidURL(targetUrl)) {
             printf("URL tidak sesuai dengan aturan regex!\n");
             continue;
         }
 
-        int tIdx = findPageIdx(DB, PM->targetUrl);
-        int linkedId;
-
-        if (tIdx != -1) {
-            linkedId = DB->data[tIdx].id;
+        int targetIdx = findPageIdx(DB, targetUrl);
+        if (targetIdx != -1) {
+            addEdge(G, pageId, DB->data[targetIdx].id);
         } else {
-            if (DB->nEff >= MAX_WEB_PAGES) {
-                printf(RED "Database penuh! Gagal menambah '%s'.\n" RESET, PM->targetUrl);
-                continue;
-            }
-            
-            linkedId = getMaxId(DB) + 1;
-            PM->tempPage.id = linkedId;
-            strncpy(PM->tempPage.url, PM->targetUrl, MAX_URL - 1);
-            PM->tempPage.content[0] = '\0';
-
-            DB->data[DB->nEff++] = PM->tempPage;
-            G->nodes[linkedId - 1] = PM->tempPage;
-            G->nodeCount++;
-            printf("Halaman '%s' otomatis ditambahkan (ID %d)!\n", PM->targetUrl, linkedId);
+            printf("URL tidak ditemukan!\n");
         }
-        addEdge(G, newId, linkedId);
     }
-    while (getchar() != '\n');
-    printf("Halaman '%s' berhasil ditambahkan!\n", url);
+    printf("Halaman %s berhasil ditambahkan!\n", url);
 }
 
 void editPage(WebDatabase *DB, WebGraph *G, CacheMap *C, PageManager *PM, char *url) {
@@ -100,27 +100,80 @@ void editPage(WebDatabase *DB, WebGraph *G, CacheMap *C, PageManager *PM, char *
         printf("URL tidak sesuai dengan aturan regex!\n");
         return;
     }
-    int idx = findPageIdx(DB, url);
-    if (idx == -1) {
-        printf("Halaman '%s' tidak ditemukan!\n", url);
+    int pageIndex = findPageIdx(DB, url);
+    if (pageIndex == -1) {
+        printf("Tidak ada halaman dengan url %s!\n", url);
         return;
     }
 
-    printf("Konten lama: %s\n", DB->data[idx].content);
-    printf("Masukkan konten baru (akhiri dengan kata '.' saja):\n");
+    char *cachedContent = findCache(C, url);
+    if (cachedContent != NULL) {
+        printf(GREEN "[Status: Cache-Hit] Mengambil data dari cache...\n" RESET);
+    } else {
+        printf(RED "[Status: Cache-Miss] Mengambil data dari database...\n" RESET);
+    }
 
-    DB->data[idx].content[0] = '\0';
-    while (scanf("%s", PM->tempWord) && strcmp(PM->tempWord, ".") != 0) {
-        if (strlen(DB->data[idx].content) + strlen(PM->tempWord) + 2 < MAX_CONTENT) {
-            strcat(DB->data[idx].content, PM->tempWord);
-            strcat(DB->data[idx].content, " ");
+    printf("\nKonten saat ini:\n%s\n\n", DB->data[pageIndex].content);
+    displayLinkedPages(*G, DB->data[pageIndex].id);
+    printf("\n");
+
+    printf("Masukkan konten baru (akhiri dengan '.' atau ketik '.' saja jika tidak ingin mengubah konten):\n");
+    printf(LGREEN ">>> " RESET);
+
+    if (fgets(PM->tempWord, MAX_CONTENT, stdin)) {
+        PM->tempWord[strcspn(PM->tempWord, "\n")] = 0;
+        char *trimmedLine = PM->tempWord;
+        while (*trimmedLine == ' ') trimmedLine++;
+
+        if (strcmp(trimmedLine, ".") != 0) {
+            strcpy(DB->data[pageIndex].content, "");
+            if (strlen(DB->data[pageIndex].content) + strlen(trimmedLine) + 2 < MAX_CONTENT) {
+                strcat(DB->data[pageIndex].content, trimmedLine);
+                strcat(DB->data[pageIndex].content, "\n");
+            }
+            readContentInput(DB->data[pageIndex].content, PM);
         }
     }
-    while (getchar() != '\n');
 
-    G->nodes[DB->data[idx].id - 1] = DB->data[idx];
+    printf("Masukkan linked pages baru (Ketik 'DONE' jika sudah selesai, atau ketik 'SKIP' jika tidak ingin mengubah linked pages):\n");
+    
+    printf(LGREEN ">>> " RESET);
+    if (fgets(PM->targetUrl, MAX_URL, stdin)) {
+        PM->targetUrl[strcspn(PM->targetUrl, "\n")] = 0;
+        char *targetUrl = PM->targetUrl;
+        while (*targetUrl == ' ') targetUrl++;
+
+        if (strcmp(targetUrl, "SKIP") != 0) {
+            int pageId = DB->data[pageIndex].id;
+            for (int i = 0; i < MAX_WEB_PAGES; i++) G->edges[pageId - 1][i] = false;
+
+            while (strcmp(targetUrl, "DONE") != 0) {
+                if (strcmp(targetUrl, "SKIP") == 0) break;
+                if (strlen(targetUrl) > 0) {
+                    if (!isValidURL(targetUrl)) {
+                        printf("URL tidak sesuai dengan aturan regex!\n");
+                    } else {
+                        int targetIdx = findPageIdx(DB, targetUrl);
+                        if (targetIdx != -1) {
+                            addEdge(G, pageId, DB->data[targetIdx].id);
+                        } else {
+                            printf("URL tidak ditemukan!\n");
+                        }
+                    }
+                }
+
+                printf(LGREEN ">>> " RESET);
+                if (fgets(PM->targetUrl, MAX_URL, stdin) == NULL) break;
+                PM->targetUrl[strcspn(PM->targetUrl, "\n")] = 0;
+                targetUrl = PM->targetUrl;
+                while (*targetUrl == ' ') targetUrl++;
+            }
+        }
+    }
+
+    G->nodes[DB->data[pageIndex].id - 1] = DB->data[pageIndex];
     deleteCache(C, url);
-    printf("Halaman '%s' berhasil diperbarui!\n", url);
+    printf("Halaman %s berhasil diperbarui!\n", url);
 }
 
 void deletePage(WebDatabase *DB, WebGraph *G, CacheMap *C, char *url) {
@@ -128,25 +181,26 @@ void deletePage(WebDatabase *DB, WebGraph *G, CacheMap *C, char *url) {
         printf("URL tidak sesuai dengan aturan regex!\n");
         return;
     }
-    int idx = findPageIdx(DB, url);
-    if (idx == -1) {
-        printf("Halaman '%s' tidak ditemukan!\n", url);
+    int pageIndex = findPageIdx(DB, url);
+    if (pageIndex == -1) {
+        printf("Tidak ada halaman dengan url %s!\n", url);
         return;
     }
 
-    int targetId = DB->data[idx].id;
+    int pageId = DB->data[pageIndex].id;
     deleteCache(C, url);
-    clearGraphEdges(G, targetId);
+    printf("Membersihkan relasi linked pages...\n\n");
+    clearGraphEdges(G, pageId);
 
-    G->nodes[targetId - 1].id = 0;
-    G->nodes[targetId - 1].url[0] = '\0';
-    G->nodes[targetId - 1].content[0] = '\0';
+    G->nodes[pageId - 1].id = 0;
+    strcpy(G->nodes[pageId - 1].url, "");
+    strcpy(G->nodes[pageId - 1].content, "");
     G->nodeCount--;
 
-    for (int i = idx; i < DB->nEff - 1; i++) {
+    for (int i = pageIndex; i < DB->nEff - 1; i++) {
         DB->data[i] = DB->data[i + 1];
     }
     DB->nEff--;
 
-    printf("Halaman '%s' berhasil dihapus!\n", url);
+    printf("Halaman %s berhasil dihapus!\n", url);
 }

@@ -23,6 +23,7 @@ void initTabs(tabManager *tabm){
     strcpy(tabm->tabs[0].currentURL, "");
     initStack(&(tabm->tabs[0].backStack));
     initStack(&(tabm->tabs[0].forwardStack));
+    tabm->tabs[0].isPageOpen = false;
 }
 
 void checktab (tabManager *tabm){
@@ -45,6 +46,7 @@ void newtab(tabManager *tabm){
     strcpy(tabm->tabs[idx].currentURL, "");
     initStack(&(tabm->tabs[idx].backStack));
     initStack(&(tabm->tabs[idx].forwardStack));
+    tabm->tabs[idx].isPageOpen = false;
 
     tabm->tabCounter++;
     tabm->count++;
@@ -57,7 +59,7 @@ void closetab(tabManager *tabm){
         return;
     }
 
-    printf(GREEN "%s berhasil ditutup\n" RESET, tabm->tabs[tabm->activeIdx].name);
+    printf(GREEN "%s berhasil ditutup.\n" RESET, tabm->tabs[tabm->activeIdx].name);
     for(int i = tabm->activeIdx; i < tabm->count - 1; i++){
         tabm->tabs[i] = tabm->tabs[i+1];
     }
@@ -68,14 +70,13 @@ void closetab(tabManager *tabm){
     }
 }
 
-void nexttab(tabManager *tabm){
-    char teks[20];
-    scanf("%s", teks);
-    while (getchar() != '\n');
-    int x;
-    if (!isValid(teks, &x)) {
-        printf(RED "ERROR: Input tidak valid!\n" RESET);
-        return;
+void nexttab(tabManager *tabm, char *steps_str){
+    int x = 1;
+    if (strlen(steps_str) > 0) {
+        if (!isValid(steps_str, &x)) {
+            printf(RED "ERROR: Input tidak valid!\n" RESET);
+            return;
+        }
     }
     int newIdx = tabm->activeIdx + x;
     if(newIdx >= tabm->count){
@@ -86,14 +87,13 @@ void nexttab(tabManager *tabm){
     printf(GREEN "Tab saat ini berhasil diganti ke %s.\n" RESET, tabm->tabs[tabm->activeIdx].name);
 }
 
-void prevtab(tabManager *tabm){
-    char teks[20];
-    scanf("%s", teks);
-    while (getchar() != '\n');
-    int x;
-    if (!isValid(teks, &x)) {
-        printf(RED "ERROR: Input tidak valid!\n" RESET);
-        return;
+void prevtab(tabManager *tabm, char *steps_str){
+    int x = 1;
+    if (strlen(steps_str) > 0) {
+        if (!isValid(steps_str, &x)) {
+            printf(RED "ERROR: Input tidak valid!\n" RESET);
+            return;
+        }
     }
     int newIdx = tabm->activeIdx - x;
     if(newIdx < 0){

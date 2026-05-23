@@ -26,10 +26,10 @@ void AddSet(DiscoverSet *S, int el) {
 }
 
 void initLCG(LCG *L) {
-    L->a = 5;
-    L->c = 3;
-    L->m = 14;
-    L->x = 5;
+    L->a = 21;
+    L->c = 31;
+    L->m = 100;
+    L->x = 35;
 }
 
 int randomLCG(LCG *L) {

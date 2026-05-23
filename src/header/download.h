@@ -5,6 +5,8 @@
 #include <string.h>
 #include "../header/boolean.h"
 #include "../header/warna.h"
+#include "../header/database.h"
+#include "../header/open-page.h"
 
 #define DOWNLOAD_MAX_AMOUNT 5
 #define IDX_UNDEF -1
@@ -57,10 +59,10 @@ F.S. : Mengeluarkan unduhan terdepan dari Q dan menyimpannya di val
 void dequeue(DownloadQueue *Q, DownloadInfo *val);
 
 /*
-I.S. : Q terdefinisi, url terdefinisi
-F.S. : Menambahkan url ke dalam antrean download Q
+I.S. : Q dan DB terdefinisi, url terdefinisi
+F.S. : Menambahkan url ke dalam antrean download Q jika valid dan terdaftar di DB
 */
-void command_download(char* url, DownloadQueue *Q);
+void command_download(char* url, DownloadQueue *Q, WebDatabase DB);
 
 /*
 I.S. : Q terdefinisi
