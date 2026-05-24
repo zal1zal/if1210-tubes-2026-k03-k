@@ -15,7 +15,7 @@ int hashUrl(char *key) {
 
 void createCache(CacheMap *C) {
     C->size = 0;
-    C->nextInsertId = 0;
+    C->nextAccessId = 0;
     for (int i = 0; i < CACHE_MAX_AMOUNT; i++) C->amounts[i] = NULL;
 }
 
@@ -23,7 +23,10 @@ char* findCache(CacheMap *C, char *key) {
     int amount = hashUrl(key);
     CacheNode *curr = C->amounts[amount];
     while (curr) {
-        if (strcmp(curr->key, key) == 0) return curr->value;
+        if (strcmp(curr->key, key) == 0) {
+            curr->accessId = C->nextAccessId++;
+            return curr->value;
+        }
         curr = curr->next;
     }
     return NULL;
@@ -37,6 +40,7 @@ void addCache(CacheMap *C, char *key, char *value) {
         if (strcmp(curr->key, key) == 0) {
             strncpy(curr->value, value, MAX_CONTENT - 1);
             curr->value[MAX_CONTENT - 1] = '\0';
+            curr->accessId = C->nextAccessId++;
             return;
         }
         curr = curr->next;
@@ -52,8 +56,8 @@ void addCache(CacheMap *C, char *key, char *value) {
             CacheNode *curr = C->amounts[i];
             CacheNode *prev = NULL;
             while (curr) {
-                if (minId == -1 || curr->insertId < minId) {
-                    minId = curr->insertId;
+                if (minId == -1 || curr->accessId < minId) {
+                    minId = curr->accessId;
                     minIdx = i;
                     minPrev = prev;
                     minNode = curr;
@@ -73,7 +77,7 @@ void addCache(CacheMap *C, char *key, char *value) {
 
     CacheNode *newNode = (CacheNode*)malloc(sizeof(CacheNode));
     if (!newNode) return;
-    newNode->insertId = C->nextInsertId++;
+    newNode->accessId = C->nextAccessId++;
     strncpy(newNode->key, key, MAX_URL - 1);
     newNode->key[MAX_URL - 1] = '\0';
     strncpy(newNode->value, value, MAX_CONTENT - 1);

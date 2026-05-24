@@ -12,14 +12,14 @@
 typedef struct CacheNode {
     char key[MAX_URL];
     char value[MAX_CONTENT];
-    int insertId;
+    int accessId;
     struct CacheNode *next;
 } CacheNode;
 
 typedef struct {
     CacheNode *amounts[CACHE_MAX_AMOUNT];
     int size;
-    int nextInsertId;
+    int nextAccessId;
 } CacheMap;
 
 /*
@@ -42,7 +42,7 @@ char* findCache(CacheMap *C, char *url);
 
 /*
 I.S. : C, url, dan content terdefinisi
-F.S. : Menambahkan cache baru ke dalam C, menghapus cache terlama jika kapasitas penuh
+F.S. : Menambahkan cache baru ke dalam C, menghapus cache terlama (Least Recently Used) jika kapasitas penuh
 */
 void addCache(CacheMap *C, char *url, char *content);
 
