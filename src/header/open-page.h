@@ -53,7 +53,7 @@ int searchDatabase(WebDatabase W, char *url);
 I.S. : W, C, dan G terdefinisi, url terdefinisi
 F.S. : Menampilkan isi konten url, memuatnya dari cache (atau database jika belum di-cache)
 */
-void openPage(WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *url);
+boolean openPage(WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *url);
 
 /*
 I.S. : Sembarang

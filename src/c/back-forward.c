@@ -9,7 +9,7 @@ void historyOpen(HistoryStack *backStack, HistoryStack *forwardStack, char *curr
         printf(RED "URL tidak memenuhi aturan Regex!\n" RESET);
         return;
     }
-    if (!openPage(W, C, G, newURL)) {
+    if (!openPage(W, C, G, H, newURL)) {
         return;
     }
     if (strlen(currentURL) > 0) {
@@ -17,7 +17,6 @@ void historyOpen(HistoryStack *backStack, HistoryStack *forwardStack, char *curr
     }
     initStack(forwardStack);
     strcpy(currentURL, newURL);
-    openPage(W, C, G, H, newURL);
 }
 
 void historyBack(HistoryStack *backStack, HistoryStack *forwardStack, char *currentURL, WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *steps_str) {

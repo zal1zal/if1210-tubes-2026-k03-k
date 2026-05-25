@@ -35,23 +35,23 @@ void addBookmark(BookmarkManager *BM, WebDatabase *DB, const char *alias, const 
         return;
     }
 
-    if (!isValidURL((char *)url)) {
-        printf(RED "ERROR: URL tidak valid!\n" RESET);
-        return;
-    }
-
-    if (BM->count >= BOOKMARK_MAX_AMOUNT) {
-        printf(RED "ERROR: Bookmark sudah penuh!\n" RESET);
-        return;
-    }
-
     if (findBookmarkIndex(BM, alias) != -1) {
         printf(RED "ERROR: Alias '%s' sudah digunakan!\n" RESET, alias);
         return;
     }
 
+    if (!isValidURL((char *)url)) {
+        printf(RED "ERROR: URL tidak valid!\n" RESET);
+        return;
+    }
+
     if (searchDatabase(*DB, (char *)url) == -1) {
         printf(RED "ERROR: URL '%s' tidak ditemukan di database!\n" RESET, url);
+        return;
+    }
+
+    if (BM->count >= BOOKMARK_MAX_AMOUNT) {
+        printf(RED "ERROR: Bookmark sudah penuh!\n" RESET);
         return;
     }
 

@@ -29,15 +29,15 @@ void helpMenu() {
     printf(GREEN "3.  open <url>" RESET "                 : Membuka halaman web dengan URL tertentu.\n");
     printf(GREEN "4.  view_tab_history" RESET "           : Menampilkan riwayat halaman pada tab saat ini.\n");
     printf(GREEN "5.  back" RESET "                       : Kembali ke halaman sebelumnya.\n");
-    printf(GREEN "6.  back <steps>" RESET "               : Kembali ke halaman sebelumnya sebanyak 'steps'.\n");
+    printf(GREEN "6.  back <x>" RESET "                   : Kembali ke halaman sebelumnya sebanyak 'x'.\n");
     printf(GREEN "7.  forward" RESET "                    : Maju ke halaman berikutnya.\n");
-    printf(GREEN "8.  forward <steps>" RESET "            : Maju ke halaman berikutnya sebanyak 'steps'.\n");
+    printf(GREEN "8.  forward <x>" RESET "                : Maju ke halaman berikutnya sebanyak 'x'.\n");
     printf(GREEN "9.  checktab" RESET "                   : Mengecek status dan daftar semua tab.\n");
     printf(GREEN "10. newtab" RESET "                     : Membuka tab baru.\n");
     printf(GREEN "11. closetab" RESET "                   : Menutup tab saat ini.\n");
     printf(GREEN "12. nexttab" RESET "                    : Berpindah ke tab berikutnya.\n");
     printf(GREEN "13. prevtab" RESET "                    : Berpindah ke tab sebelumnya.\n");
-    printf(GREEN "14. openlinked <node>" RESET "          : Membuka link dari halaman web saat ini.\n");
+    printf(GREEN "14. openlinked <x>" RESET "             : Membuka link dari halaman web saat ini.\n");
     printf(GREEN "15. download <url>" RESET "             : Mengunduh file/halaman berdasarkan URL.\n");
     printf(GREEN "16. tick" RESET "                       : Memajukan proses unduhan 1 detik/langkah.\n");
     printf(GREEN "17. add_page <url>" RESET "             : Menambahkan halaman web baru ke sistem.\n");

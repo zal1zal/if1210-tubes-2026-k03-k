@@ -61,10 +61,10 @@ int searchDatabase(WebDatabase W, char *url) {
     return -1;
 }
 
-void openPage(WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *url) {
+boolean openPage(WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *url) {
     if (!isValidURL(url)) {
         printf(RED "URL tidak memenuhi aturan Regex!\n" RESET);
-        return;
+        return false;
     }
 
     char *cachedContent = findCache(C, url);
@@ -107,6 +107,7 @@ void openPage(WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *u
         displayPageList(&links);
         freePageList(&links);
     }
+    return true;
 }
 
 void homePage(){
