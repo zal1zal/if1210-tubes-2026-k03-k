@@ -18,8 +18,22 @@ typedef struct {
     int accessCounter;
 } GlobalHistory;
 
+/*
+I.S. : H sembarang
+F.S. : H terinisialisasi sebagai GlobalHistory kosong
+*/
 void initGlobalHistory(GlobalHistory *H);
+
+/*
+I.S. : H dan url terdefinisi
+F.S. : Mencatat url ke dalam riwayat H. Jika url sudah ada, urutannya diperbarui menjadi yang paling baru
+*/
 void recordGlobalHistory(GlobalHistory *H, const char *url);
+
+/*
+I.S. : H terdefinisi
+F.S. : Menampilkan daftar riwayat halaman yang berhasil diakses ke layar
+*/
 void displayGlobalHistory(GlobalHistory H);
 
 #endif
