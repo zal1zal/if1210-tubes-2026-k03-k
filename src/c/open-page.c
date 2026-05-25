@@ -86,7 +86,7 @@ void openPage(WebDatabase W, CacheMap *C, WebGraph *G, GlobalHistory *H, char *u
             addCache(C, W.data[dbIdx].url, W.data[dbIdx].content);
         } else {
             printf(RED "404 Not Found! Halaman tidak ditemukan.\n" RESET);
-            return;
+            return false;
         }
     }
 

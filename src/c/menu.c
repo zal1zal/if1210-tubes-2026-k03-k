@@ -54,7 +54,8 @@ void helpMenu() {
     printf(BLUE "Silahkan masukkan command yang kamu inginkan\n" RESET);
 }
 
-void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm, GlobalHistory *GH, BookmarkManager *BM) {    char command[150];
+void startMenu(WebDatabase *DB, LCG *L, CacheMap *C, WebGraph *G, PageManager *PM, DownloadQueue *myQueue, tabManager *tm, GlobalHistory *GH, BookmarkManager *BM) {    
+    char command[150];
 
     while (true) {
         printf(LGREEN ">>> " RESET);

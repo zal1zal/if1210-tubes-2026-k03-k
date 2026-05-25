@@ -9,6 +9,9 @@ void historyOpen(HistoryStack *backStack, HistoryStack *forwardStack, char *curr
         printf(RED "URL tidak memenuhi aturan Regex!\n" RESET);
         return;
     }
+    if (!openPage(W, C, G, newURL)) {
+        return;
+    }
     if (strlen(currentURL) > 0) {
         push(backStack, currentURL);
     }
